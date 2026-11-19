@@ -181,7 +181,8 @@ async function pages() {
       if (name === 'work') {
         // The registre: two world doors + the solos — stores and Noble Art
         // stand here on their own, never inside the Boxing Center world.
-        for (const slug of ['kermhosting', 'boutique-de-boxe', 'matos-de-boxe', 'noble-art-portesien'])
+        // The event sites stand in their own band (2026-11-19), between the two.
+        for (const slug of ['fight-and-furious', 'boxing-trophy', 'kermhosting', 'boutique-de-boxe', 'matos-de-boxe', 'noble-art-portesien'])
           log((await page.locator(`a[href$="/work/${slug}"]`).count()) > 0, `[${mode}] registre shows ${slug}`)
         const total = await page.evaluate(() => document.documentElement.scrollHeight)
         const vh = mode === 'd' ? 900 : 844

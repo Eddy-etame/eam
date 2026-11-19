@@ -51,6 +51,7 @@ export function ProjectCard({
   numeral,
   aspectClass = 'aspect-[4/3]',
   eager = false,
+  eventBadge,
 }: {
   project: Project
   locale: Locale
@@ -60,6 +61,9 @@ export function ProjectCard({
   aspectClass?: string
   /** Phone capture loads at once — the first cards of the home rail. */
   eager?: boolean
+  /** The word for an event site (« Événement ») — set by the Événements band;
+   *  the card then wears it as a chip and shows the date and the venue. */
+  eventBadge?: string
 }) {
   const frameRef = useRef<HTMLDivElement>(null)
 
@@ -194,6 +198,11 @@ export function ProjectCard({
                       Microdidact
                     </span>
                   )}
+                  {eventBadge && project.event && (
+                    <span className="text-mono-label rounded bg-black/40 px-2 py-1 text-gold-bright backdrop-blur-sm">
+                      {eventBadge}
+                    </span>
+                  )}
                 </span>
                 <span className="text-mono-label absolute bottom-4 right-4 text-white/70 [text-shadow:0_1px_3px_rgba(0,0,0,0.55)]">
                   {project.year}
@@ -212,6 +221,16 @@ export function ProjectCard({
               {project.name}
             </h3>
             <p className="mt-1 text-muted @max-[15rem]:text-sm">{project.tagline[locale]}</p>
+            {/* The affiche line of an event site: its date, then its venue. */}
+            {eventBadge && project.event && (
+              <p className="text-mono-label mt-3 flex flex-wrap gap-x-2 gap-y-1 text-gold-bright @max-[15rem]:block">
+                <span className="@max-[15rem]:block">{project.event.when[locale]}</span>
+                <span className="text-muted @max-[15rem]:mt-1 @max-[15rem]:block">
+                  <span aria-hidden className="@max-[15rem]:hidden">· </span>
+                  {project.event.where}
+                </span>
+              </p>
+            )}
             {/* Phone screens: what the chips say on the desktop capture */}
             <p className="text-mono-label mt-2.5 flex flex-wrap gap-x-2 text-faint sm:hidden">
               <span>{label}</span>

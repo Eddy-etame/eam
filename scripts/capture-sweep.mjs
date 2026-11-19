@@ -20,6 +20,11 @@
 //   node scripts/capture-sweep.mjs <targets.txt> [outDir]
 //   targets: slug=url per line (scripts/capture-targets.mjs writes them);
 //   outDir defaults to .verify/captures/<today> (gitignored).
+//   Two per-run switches for sites that need a hand (event sites, 2026-11-19):
+//   CAPTURE_CLICK='<selector>' is clicked once the page has loaded — an opening
+//   gate the visitor has to press (FIGHT & Furious's « démarrer »); CAPTURE_HIDE=
+//   '<regex>' joins the furniture list — a permanent promo bar that is not the
+//   site's own content (Boxing Trophy's cross-promotion strip).
 import { chromium } from 'playwright'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -129,6 +134,18 @@ const factsFile = path.join(OUT, 'facts.json')
 const facts = fs.existsSync(factsFile) ? JSON.parse(fs.readFileSync(factsFile, 'utf8')) : {}
 
 const FURNITURE = /cookie|consent|rgpd|gdpr|tarteaucitron|axeptio|crisp|whatsapp-float|chat-widget|chat-fab|chat-launcher|chat-root|bcp-chat|chatbot|livechat|tawk|intercom|hubspot-messages|chloe|bchatb|toast|saviez/i
+const EXTRA_HIDE = process.env.CAPTURE_HIDE || ''
+const CLICK = process.env.CAPTURE_CLICK || ''
+const openGate = async (page) => {
+  if (!CLICK) return
+  try {
+    await page.locator(CLICK).first().click({ timeout: 5000 })
+    // FIGHT & Furious plays a 10 s opening before its hero stands complete.
+    await page.waitForTimeout(12000)
+  } catch {
+    /* no gate on this page */
+  }
+}
 
 const settle = async (page) => {
   await page.evaluate(async (furniture) => {
@@ -144,7 +161,7 @@ const settle = async (page) => {
     const imgs = [...document.querySelectorAll('img')].filter((i) => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight })
     await Promise.all(imgs.map((i) => (i.complete ? Promise.resolve() : new Promise((r) => { i.onload = r; i.onerror = r; setTimeout(r, 8000) }))))
     await new Promise((r) => setTimeout(r, 1000))
-  }, FURNITURE.source)
+  }, EXTRA_HIDE ? `${FURNITURE.source}|${EXTRA_HIDE}` : FURNITURE.source)
 }
 
 const read = (page) =>
@@ -169,6 +186,7 @@ async function shoot(slug, url) {
     page.on('response', (r) => { if (r.status() >= 400) site.failed.push(`d ${r.status()} ${r.url().slice(0, 100)}`) })
     try { await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 }) } catch (e) { site.failed.push('d goto ' + String(e).slice(0, 80)) }
     await page.waitForTimeout(3000)
+    await openGate(page)
     await settle(page)
     site.desktop = await read(page)
     await steadyShot(page, path.join(OUT, `${slug}.png`))
@@ -180,6 +198,7 @@ async function shoot(slug, url) {
     page.on('response', (r) => { if (r.status() >= 400) site.failed.push(`m ${r.status()} ${r.url().slice(0, 100)}`) })
     try { await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 }) } catch (e) { site.failed.push('m goto ' + String(e).slice(0, 80)) }
     await page.waitForTimeout(3000)
+    await openGate(page)
     await settle(page)
     site.phone = await read(page)
     await steadyShot(page, path.join(OUT, `${slug}-m.png`))

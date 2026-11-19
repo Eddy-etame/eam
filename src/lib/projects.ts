@@ -44,6 +44,11 @@ export interface Project {
   /** Member of a world on /work — it is shown inside that world, never as a
    *  solo card on the registre. */
   world?: 'boxing-center'
+  /** An event site — a gala, a cup, an opening. It stands in the Événements
+   *  band on /work (never in the solo band) and carries its date and venue
+   *  wherever the card or the case is shown. A date never goes stale; a
+   *  status (« à venir ») would, so there is none. */
+  event?: { when: Localized; where: string }
   /** A family entry standing for several separately deployed sites — each one
    *  counts in the live-site total and is listed on the case page. */
   sites?: { name: string; url: string; thumb: string; thumbM?: string }[]
@@ -899,6 +904,107 @@ export const projects: Project[] = [
         { value: '10', label: { fr: 'pages au plan du site', en: 'pages in the sitemap' } },
         { value: '12', label: { fr: 'prestations décrites', en: 'services described' } },
         { value: '1', label: { fr: 'fichier JavaScript', en: 'JavaScript file' } },
+      ],
+    },
+  },
+
+  // ── ÉVÉNEMENTS ────────────────────────────────────────────────────────────
+  // Event sites (Eddy 2026-11-19: "a new section … for event websites that we
+  // have made"). An entry with `event` leaves the solo band and stands in the
+  // Événements band on /work, its date and venue under the card. Facts read on
+  // the live sites and in their repositories (mbosseu/Moteka,
+  // mbosseu/boxing_trophy_18) on 2026-11-19. Their ticket prices stay on their
+  // own sites. Held back, with the reason: fight-week.vercel.app (Raphaël's
+  // ticketing build of the same gala — its legal pages still read « A
+  // completer » and gala.boxingcenter.fr does not resolve yet), fight-event.fr
+  // (its sitemap lists pages that answer 404).
+  {
+    slug: 'fight-and-furious',
+    name: 'Fight and Furious',
+    client: 'Boxing Center × Moteka — gala de boxe, Fenouillet',
+    tagline: {
+      fr: "Trois jours de boxe dans un garage qui s'inaugure",
+      en: 'Three days of boxing in a garage on its opening weekend',
+    },
+    description: {
+      fr: "Le site du gala Fight and Furious : du 11 au 13 décembre 2026, le Boxing Center monte un ring au garage Moteka, à Fenouillet, pour son inauguration — gala Élites le vendredi, Boxing Trophy 20 le samedi, boxe éducative le dimanche. On y entre en lançant un compte-tours, puis le week-end se lit en sept chapitres, avec un jeu concours tiré au sort six soirs de suite.",
+      en: 'The site of the Fight and Furious fight weekend: from 11 to 13 December 2026, Boxing Center sets up a ring inside the Moteka garage in Fenouillet for its opening — the Elite gala on Friday, Boxing Trophy 20 on Saturday, educational boxing on Sunday. You enter by starting a rev counter, then the weekend reads in seven chapters, with a prize draw held six evenings in a row.',
+    },
+    category: 'Sport & Bien-être',
+    tags: ['Gala de boxe', 'Site événementiel', 'Jeu concours', 'GSAP', 'Fenouillet'],
+    liveUrl: 'https://fight-and-furious.boxingcenter.fr/',
+    event: {
+      when: { fr: '11–13 déc. 2026', en: '11–13 Dec. 2026' },
+      where: 'Garage Moteka, Fenouillet',
+    },
+    color: '#C8161D',
+    year: 2026,
+    isFeatured: false,
+    isInternal: false,
+    techStack: ['HTML / CSS', 'JavaScript', 'GSAP ScrollTrigger', 'Vercel Functions', 'Supabase', 'Brevo', 'pdf-lib + QR code'],
+    caseStudy: {
+      problem: {
+        fr: "Un gala de trois jours dans un lieu que personne n'associe à la boxe : un garage automobile, le week-end de son inauguration. Il fallait un site qui donne envie de venir, qui dise sans détour quel soir est fait pour qui, et qui fasse parler du garage avant le premier gong.",
+        en: 'A three-day fight weekend in a place nobody associates with boxing: a car garage, on its opening weekend. It needed a site that makes people want to come, says plainly which evening is for whom, and gets the garage talked about before the first bell.',
+      },
+      solution: {
+        fr: "Un site en HTML, CSS et JavaScript, animé avec GSAP et servi par Vercel. L'entrée est un tableau de bord : on presse « FIGHT », l'aiguille du compte-tours monte, le son démarre, et le héros apparaît — la voiture, le ring, les dates. Sept chapitres suivent, du gala à la fiche technique, plus deux étapes hors numérotation : le garage et le jeu concours. Celui-ci tient dans des fonctions serveur et une base Supabase : une inscription donne un ticket numéroté, envoyé par e-mail en PDF avec son QR code ; deux amis invités ou un avis vérifié par l'équipe en ajoutent un chacun ; les six tirages, un par soir, se pilotent depuis un espace d'administration et se jouent en plein écran.",
+        en: 'A site in HTML, CSS and JavaScript, animated with GSAP and served by Vercel. The way in is a dashboard: you press “FIGHT”, the rev-counter needle climbs, the sound starts, and the hero appears — the car, the ring, the dates. Seven chapters follow, from the gala to the spec sheet, plus two unnumbered stops: the garage and the prize draw. The draw runs on server functions and a Supabase database: signing up gives a numbered ticket, emailed as a PDF with its QR code; inviting two friends or leaving a review checked by the team adds one each; the six draws, one per evening, are run from an admin space and played full screen.',
+      },
+      outcome: {
+        fr: "En ligne (2026) sur fight-and-furious.boxingcenter.fr — trois jours de gala, sept chapitres, six tirages au sort. Affluence publiée après le gala, jamais avant.",
+        en: 'Live (2026) at fight-and-furious.boxingcenter.fr — three days of boxing, seven chapters, six prize draws. Attendance published after the gala, never before.',
+      },
+      // Craft facts — counted on the live site (programme, chapter index, contest rules).
+      metrics: [
+        { value: '3', label: { fr: 'jours de gala', en: 'days of boxing' } },
+        { value: '7', label: { fr: 'chapitres', en: 'chapters' } },
+        { value: '6', label: { fr: 'tirages au sort', en: 'prize draws' } },
+      ],
+    },
+  },
+  {
+    slug: 'boxing-trophy',
+    name: 'Boxing Trophy',
+    client: 'Boxing Center — coupe de gala, Toulouse',
+    tagline: {
+      fr: "La coupe de gala des boxeurs loisirs, une édition après l'autre",
+      en: 'The gala cup for leisure boxers, one edition after the next',
+    },
+    description: {
+      fr: "Le site de la coupe de gala du Boxing Center, ouverte aux pratiquants loisirs en boxe anglaise et en pied-poing. Né pour le Trophy 18, en juin 2026 à Saint-Cyprien, il a porté le Trophy 19 et annonce aujourd'hui le Trophy 20, samedi 12 décembre 2026 au garage Moteka de Fenouillet. Les boxeurs s'y inscrivent, la carte des combats s'y publie, le public y réserve sa place.",
+      en: 'The site of Boxing Center’s gala cup, open to leisure boxers in English boxing and kickboxing. Born for Trophy 18, in June 2026 at Saint-Cyprien, it carried Trophy 19 and now announces Trophy 20, on Saturday 12 December 2026 at the Moteka garage in Fenouillet. Boxers sign up there, the fight card is published there, the public books its seat there.',
+    },
+    category: 'Sport & Bien-être',
+    tags: ['Gala de boxe', 'Site événementiel', 'Inscriptions', 'Carte des combats', 'Toulouse'],
+    liveUrl: 'https://boxing-trophy-18.vercel.app/',
+    event: {
+      when: { fr: '12 déc. 2026', en: '12 Dec. 2026' },
+      where: 'Garage Moteka, Fenouillet',
+    },
+    color: '#B8892E',
+    year: 2026,
+    isFeatured: false,
+    isInternal: false,
+    techStack: ['HTML / CSS', 'JavaScript', 'Supabase', 'Cloudinary', 'Vercel Functions', 'Bot WhatsApp'],
+    caseStudy: {
+      problem: {
+        fr: "Une coupe de gala revient plusieurs fois dans l'année, et chaque édition rouvre les mêmes chantiers : recueillir les inscriptions des boxeurs, réunir les dossiers, apparier des adversaires de même niveau, publier la carte, remplir la salle. Il fallait un site qui tienne ce calendrier sans être refait à chaque fois.",
+        en: 'A gala cup comes back several times a year, and every edition reopens the same jobs: collecting the boxers’ sign-ups, gathering the paperwork, pairing opponents of the same level, publishing the card, filling the room. It needed a site that keeps up with that calendar without being rebuilt each time.',
+      },
+      solution: {
+        fr: "Un site statique en HTML, CSS et JavaScript sur Vercel, adossé à une base Supabase et à Cloudinary pour les médias. Côté boxeur : l'inscription au combat, la licence loisirs à régulariser, et des relances envoyées par un bot WhatsApp. Côté organisation : un espace d'administration où les combats s'apparient par discipline, niveau et poids, puis la carte se publie sur le site avec son affiche. Côté public : la date, le lieu, le compte à rebours et la place à réserver. D'une édition à l'autre, le site change d'affiche et garde sa mécanique — la vingtième a reçu une nouvelle animation d'ouverture, et la vidéo du Trophy 18 y tient lieu de mémoire.",
+        en: 'A static site in HTML, CSS and JavaScript on Vercel, backed by a Supabase database and Cloudinary for media. For the boxer: signing up for a bout, settling the leisure licence, and reminders sent by a WhatsApp bot. For the organisers: an admin space where bouts are paired by discipline, level and weight, then the card is published on the site with its poster. For the public: the date, the venue, the countdown and the seat to book. From one edition to the next the site changes its poster and keeps its mechanics — the twentieth received a new opening animation, and the Trophy 18 video stands as its memory.',
+      },
+      outcome: {
+        fr: "En ligne (2026) sur boxing-trophy-18.vercel.app — trois éditions portées par le même site (18, 19, 20), deux disciplines, sept rubriques. Affluence publiée après la soirée, jamais avant.",
+        en: 'Live (2026) at boxing-trophy-18.vercel.app — three editions carried by the same site (18, 19, 20), two disciplines, seven sections. Attendance published after the night, never before.',
+      },
+      // Craft facts — counted on the live site and in the repository history.
+      metrics: [
+        { value: '3', label: { fr: 'éditions, un seul site', en: 'editions, one site' } },
+        { value: '2', label: { fr: 'disciplines', en: 'disciplines' } },
+        { value: '7', label: { fr: 'rubriques', en: 'sections' } },
       ],
     },
   },
@@ -1770,6 +1876,12 @@ const THUMBED = new Set([
   'actu-boxe',
   'actu-thaii',
   'nelly-coiffure', // captured 2026-11-07 from the live domain (desktop + phone)
+  // The event sites, captured 2026-11-19: Fight and Furious past its opening
+  // gate (CAPTURE_CLICK='.demarrer', one phone screen — the next ones are a
+  // pinned word sequence on black), Boxing Trophy without its cross-promotion
+  // strip (CAPTURE_HIDE).
+  'fight-and-furious',
+  'boxing-trophy',
 ])
 // Every capture is a pair — desktop + phone, shot in the same pass; the build
 // runs scripts/check-captures.mjs, which fails when a twin is missing. One
@@ -1821,8 +1933,10 @@ export const featuredProjects = projects
 export const publicProjects = projects.filter((p) => !p.isInternal)
 export const internalProjects = projects.filter((p) => p.isInternal)
 export const microdidactProjects = publicProjects.filter((p) => p.underMicrodidact)
-/** Genuine solos — outside Microdidact AND outside any world on /work. */
-export const soloProjects = publicProjects.filter((p) => !p.underMicrodidact && !p.world)
+/** Event sites — their own band on /work, between the doors and the solos. */
+export const eventProjects = publicProjects.filter((p) => p.event)
+/** Genuine solos — outside Microdidact, outside any world on /work, and not an event site. */
+export const soloProjects = publicProjects.filter((p) => !p.underMicrodidact && !p.world && !p.event)
 /** Sites actually online — a family entry counts each of its deployments. */
 export const liveSiteCount = publicProjects.reduce(
   (n, p) => n + (p.liveUrl !== '#' ? (p.sites?.length ?? 1) : 0),

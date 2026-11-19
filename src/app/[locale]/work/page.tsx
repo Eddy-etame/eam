@@ -8,7 +8,7 @@ import { breadcrumbSchema, collectionPageSchema, organizationSchema } from '@/li
 import { ProjectGallery } from '@/components/work/ProjectGallery'
 import { WorkOverture } from '@/components/work/WorkOverture'
 import { CategoryChips } from '@/components/work/CategoryChips'
-import { publicProjects, microdidactProjects, soloProjects, internalProjects } from '@/lib/projects'
+import { publicProjects, microdidactProjects, soloProjects, eventProjects, internalProjects } from '@/lib/projects'
 import { categories, categorySlugs } from '@/lib/taxonomy'
 import type { ProjectCategory } from '@/lib/taxonomy'
 
@@ -83,7 +83,9 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
             // chunk — the gallery receives exactly what it renders.
             data={{
               bc: publicProjects.find((p) => p.slug === 'boxing-center'),
-              // soloProjects already leaves out world members (Project.world).
+              // Event sites stand in their own band, between the doors and the solos.
+              events: eventProjects,
+              // soloProjects already leaves out world members (Project.world) and event sites.
               solos: soloProjects,
               internals: internalProjects,
               microdidactCount: microdidactProjects.length,

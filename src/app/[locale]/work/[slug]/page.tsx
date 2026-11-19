@@ -239,6 +239,16 @@ export default async function CaseStudyPage({
           <div>
             <h2 className="text-mono-label text-faint">{dict.caseStudy.overview}</h2>
             <p className="mt-5 text-2xl leading-relaxed text-ink">{project.description[locale]}</p>
+            {/* An event site says when and where — the affiche line of its card. */}
+            {project.event && (
+              <p className="text-mono-label mt-6 flex flex-wrap gap-x-2 gap-y-1 text-gold-bright">
+                <span>{project.event.when[locale]}</span>
+                <span className="text-muted">
+                  <span aria-hidden>· </span>
+                  {project.event.where}
+                </span>
+              </p>
+            )}
             {visitUrl(project) && (
               <a
                 href={visitUrl(project) ?? undefined}

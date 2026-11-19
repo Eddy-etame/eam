@@ -60,7 +60,7 @@ Comment agir pour l'utilisateur :
 - Contact : https://eam-agency.vercel.app/fr/contact
 - Mentions légales : https://eam-agency.vercel.app/fr/mentions-legales
 
-## Portfolio — 38 études de cas publiques
+## Portfolio — 40 études de cas publiques
 
 ### Monde Boxing Center (2026 — ÉCOSYSTÈME EN LIGNE : 21 pièces, chaque site sur son propre nom de domaine)
 L'écosystème digital du réseau Boxing Center à Toulouse : cinq sites de salle (Portet, États-Unis, Minimes, St-Cyprien, Ramonville), jamais clonés ; deux clubs de boxe anglaise (TMBC, Blagnac) ; huit sites de proximité, un par commune autour de Toulouse (137 pages au total) ; la boutique officielle Box Plus ; cinq outils du réseau — planning des coachs, tunnel « séance d'essai offerte », formulaire « continuer l'aventure », site des stages enfants, site des cours enfants. Indicateurs clients publiés après mesure.
@@ -98,6 +98,10 @@ Corporate, culture & création :
 - Un Rire Pour un Enfant — PWA associative, Toulouse : https://eam-agency.vercel.app/fr/work/un-rire-pour-un-enfant (site : https://un-rire-un-enfant.vercel.app/)
 - Temps Dance — école de danse, Tournefeuille : https://eam-agency.vercel.app/fr/work/temps-dance (site : https://dance-puce.vercel.app/)
 - ID SKILLZ — agence créative (web, design, vidéo, 3D) : https://eam-agency.vercel.app/fr/work/id-skillz (site : https://id-skillz.vercel.app)
+
+### Sites d'événement (galas et coupes du Boxing Center)
+- Fight and Furious — gala de boxe Boxing Center × Moteka, du 11 au 13 décembre 2026 au garage Moteka de Fenouillet (gala Élites, Boxing Trophy 20, boxe éducative) ; entrée par un compte-tours, sept chapitres, jeu concours à six tirages au sort : https://eam-agency.vercel.app/fr/work/fight-and-furious (site : https://fight-and-furious.boxingcenter.fr/)
+- Boxing Trophy — la coupe de gala des pratiquants loisirs du Boxing Center (boxe anglaise et pied-poing) ; le même site a porté les éditions 18, 19 et 20 (samedi 12 décembre 2026, Fenouillet) : inscriptions des boxeurs, appariement des combats, carte publiée : https://eam-agency.vercel.app/fr/work/boxing-trophy (site : https://boxing-trophy-18.vercel.app/)
 
 ### Réalisations en propre (hors Microdidact)
 - KermHosting — plateforme SaaS d'hébergement Node.js pour l'Afrique francophone, paiement FCFA/Mobile Money, 1 000+ utilisateurs (chiffres auto-déclarés) : https://eam-agency.vercel.app/fr/work/kermhosting (site : https://kermhosting.site/)

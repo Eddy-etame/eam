@@ -75,7 +75,9 @@ const SOLO_RANK: Record<string, number> = {
 export interface GalleryData {
   /** The Boxing Center umbrella entry (world door), if present. */
   bc?: Project
-  /** Genuine solos, pre-filtered server-side (no world members). */
+  /** Event sites — galas, cups, openings — in registry order. */
+  events: Project[]
+  /** Genuine solos, pre-filtered server-side (no world members, no event sites). */
   solos: Project[]
   /** Confidential entries for the Coffre. */
   internals: Project[]
@@ -105,11 +107,27 @@ export function ProjectGallery({
   )
 
   const enterWorld = dict.work.enterWorld
-  const { bc, internals, microdidactCount } = data
+  const { bc, internals, microdidactCount, events } = data
   const solos = [...data.solos].sort((a, b) => (SOLO_RANK[a.slug] ?? 99) - (SOLO_RANK[b.slug] ?? 99))
 
-  // Registre inventory: 2 world doors + the solos, numbered in visible order.
-  const totalEntries = 2 + solos.length
+  // Registre inventory: 2 world doors, the event sites, then the solos —
+  // numbered in visible order.
+  const firstSolo = 3 + events.length
+  const totalEntries = 2 + events.length + solos.length
+
+  // A band's own line: its name, the hairline, the numbers it holds — the
+  // inventory line at the top of the registre, said again for one band. The
+  // name is the band's h2 (the cards' h3s need one above them).
+  const bandLine = (label: string, from: number, to: number) => (
+    <div className="flex items-center gap-5">
+      <h2 className="text-mono-label shrink-0 text-gold/85">{label}</h2>
+      <span aria-hidden className="hairline flex-1" />
+      <span aria-hidden className="text-mono-label shrink-0 tabular-nums text-muted">
+        N°{pad2(from)}
+        {to > from ? ` — N°${pad2(to)}` : ''}
+      </span>
+    </div>
+  )
 
   // Clean up any in-flight palette override if the gallery unmounts mid-hover.
   useEffect(() => {
@@ -368,15 +386,53 @@ export function ProjectGallery({
           )}
         </div>
 
+        {/* ── LES ÉVÉNEMENTS — the sites built for one date and one place ───
+            (2026-11-19). Two wide panels a row, the second dropped like the
+            solo band's; each card carries its affiche line — date and venue —
+            under the tagline (ProjectCard reads project.event). Two phones a
+            row below sm, an odd last one centred, as in the solo band. */}
+        {events.length > 0 && (
+          <section className="mt-24">
+            {bandLine(dict.work.eventsHeading, 3, 2 + events.length)}
+            <div className="mt-8 md:flex md:items-end md:justify-between md:gap-12">
+              <p className="font-display text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.05] text-ink">
+                {dict.work.eventsTitle}
+              </p>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-muted md:mt-0">
+                {dict.work.eventsNote}
+              </p>
+            </div>
+            <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-1 sm:gap-x-8 sm:gap-y-14 md:grid-cols-2">
+              {events.map((project, index) => (
+                <div
+                  key={project.slug}
+                  className={`max-sm:[&:last-child:nth-child(odd)]:col-span-2 max-sm:[&:last-child:nth-child(odd)]:mx-auto max-sm:[&:last-child:nth-child(odd)]:w-[calc(50%-0.5rem)] ${index % 2 === 1 ? 'md:mt-24' : ''}`}
+                  {...paletteProps(project.color)}
+                >
+                  <ProjectCard
+                    project={project}
+                    locale={locale}
+                    numeral={`N°${pad2(index + 3)}`}
+                    aspectClass="aspect-[16/10]"
+                    eventBadge={dict.work.eventBadge}
+                  />
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* ── LES SOLOS — asymmetric woven band, not a uniform grid ─────────
             Rows of a wide panel (7/12, 16/10) and a narrow one (5/12), the
             second of each pair dropped — and the wide side alternates, so
             the band zigzags down the page. DOM order = reading order, so a
             phone gets the same sequence — two phone captures a row below sm
             (2026-11-08), an odd last one centred at the same width. */}
-        {solos.length > 0 && <h2 className="sr-only">{dict.work.solosHeading}</h2>}
         {solos.length > 0 && (
-          <div className="mt-20 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-1 sm:gap-x-8 sm:gap-y-14 md:grid-cols-12">
+          <div className="mt-24">{bandLine(dict.work.solosHeading, firstSolo, totalEntries)}</div>
+        )}
+        {solos.length > 0 && (
+          <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-1 sm:gap-x-8 sm:gap-y-14 md:grid-cols-12">
             {solos.map((project, index) => {
               const wide = index % 4 === 0 || index % 4 === 3
               return (
@@ -388,7 +444,7 @@ export function ProjectGallery({
                   <ProjectCard
                     project={project}
                     locale={locale}
-                    numeral={`N°${pad2(index + 3)}`}
+                    numeral={`N°${pad2(index + firstSolo)}`}
                     aspectClass={wide ? 'aspect-[16/10]' : undefined}
                   />
                 </div>
