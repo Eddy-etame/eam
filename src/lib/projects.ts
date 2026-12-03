@@ -620,7 +620,7 @@ export const projects: Project[] = [
   {
     // Independent French-language MMA news media, EAM-built (Astro 7, static).
     // Facts: its README + PROJECT-STATE (2026-10-12), the live site and its
-    // sitemap (42 URLs, 2026-10-13), its own legal notice ("publication
+    // sitemap (149 URLs incl. 119 news, 2026-12-03; 42 on 2026-10-13), its own legal notice ("publication
     // numérique d'information sportive indépendante"). Training partner shown
     // on the site: Boxing Center États-Unis. No audience figure is published.
     slug: 'prise-mma',
@@ -652,13 +652,13 @@ export const projects: Project[] = [
         en: 'A static Astro 7 site and an editorial pipeline running on GitHub Actions: topic discovery from feeds, original page and date verified, photo taken from the source, drafting then a second fact check against the source, build, audit and publish. Every article carries its publication date, the date of the information, its source links and credits; share cards composed per page, locally served fonts, RSS, Schema.org and llms.txt.',
       },
       outcome: {
-        fr: "En ligne (2026) sur actu-mma.com — 42 pages au plan du site, une édition automatique toutes les 72 heures. Audience publiée après mesure, jamais avant.",
-        en: 'Live (2026) at actu-mma.com — 42 pages in the sitemap, one automatic edition every 72 hours. Audience published after measurement, never before.',
+        fr: "En ligne (2026) sur actu-mma.com — 149 pages au plan du site, une édition automatique toutes les 72 heures. Audience publiée après mesure, jamais avant.",
+        en: 'Live (2026) at actu-mma.com — 149 pages in the sitemap, one automatic edition every 72 hours. Audience published after measurement, never before.',
       },
       // Craft facts — counted on the live sitemap and the pipeline's own
       // configuration, not audience data.
       metrics: [
-        { value: '42', label: { fr: 'pages au plan du site', en: 'pages in the sitemap' } },
+        { value: '149', label: { fr: 'pages au plan du site', en: 'pages in the sitemap' } },
         { value: '6', label: { fr: 'nouvelles sourcées par édition', en: 'sourced stories per edition' } },
         { value: '72 h', label: { fr: 'entre deux éditions automatiques', en: 'between two automatic editions' } },
       ],
