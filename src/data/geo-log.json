@@ -484,6 +484,250 @@
      "screenshot": "/preuves/2026-11-08/chatgpt-conseil-commercial-jcbo.png"
     }
    ]
+  },
+  {
+   "runId": "2026-12-03",
+   "date": "2026-12-03T09:16:37.260Z",
+   "results": [
+    {
+     "queryId": "agence-web-toulouse",
+     "engine": "perplexity",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/perplexity-agence-web-toulouse.png"
+    },
+    {
+     "queryId": "agence-web-toulouse",
+     "engine": "google",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/google-agence-web-toulouse.png"
+    },
+    {
+     "queryId": "agence-web-toulouse",
+     "engine": "bing",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/bing-agence-web-toulouse.png"
+    },
+    {
+     "queryId": "agence-web-toulouse",
+     "engine": "chatgpt",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": null,
+     "error": "Error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://chatgpt.com/?q=meilleure%20agence%20web%20%C3%A0%20Toulouse%20po"
+    },
+    {
+     "queryId": "agence-geo-france",
+     "engine": "perplexity",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": null,
+     "error": "Error: page.goto: net::ERR_NETWORK_CHANGED at https://www.perplexity.ai/search?q=agence%20sp%C3%A9cialis%C3%A9e%20GEO%20"
+    },
+    {
+     "queryId": "agence-geo-france",
+     "engine": "google",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": null,
+     "error": "Error: page.goto: net::ERR_NAME_NOT_RESOLVED at https://www.google.com/search?q=agence%20sp%C3%A9cialis%C3%A9e%20GEO%20G"
+    },
+    {
+     "queryId": "agence-geo-france",
+     "engine": "bing",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/bing-agence-geo-france.png"
+    },
+    {
+     "queryId": "agence-geo-france",
+     "engine": "chatgpt",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/chatgpt-agence-geo-france.png"
+    },
+    {
+     "queryId": "prix-site-sur-mesure",
+     "engine": "perplexity",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/perplexity-prix-site-sur-mesure.png"
+    },
+    {
+     "queryId": "prix-site-sur-mesure",
+     "engine": "google",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/google-prix-site-sur-mesure.png"
+    },
+    {
+     "queryId": "prix-site-sur-mesure",
+     "engine": "bing",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/bing-prix-site-sur-mesure.png"
+    },
+    {
+     "queryId": "prix-site-sur-mesure",
+     "engine": "chatgpt",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/chatgpt-prix-site-sur-mesure.png"
+    },
+    {
+     "queryId": "kerm-hebergement-fcfa",
+     "engine": "perplexity",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/perplexity-kerm-hebergement-fcfa.png"
+    },
+    {
+     "queryId": "kerm-hebergement-fcfa",
+     "engine": "google",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/google-kerm-hebergement-fcfa.png"
+    },
+    {
+     "queryId": "kerm-hebergement-fcfa",
+     "engine": "bing",
+     "method": "auto",
+     "status": "cited",
+     "matchedTerms": [
+      "KermHosting",
+      "kermhosting.site"
+     ],
+     "screenshot": "/preuves/2026-12-03/bing-kerm-hebergement-fcfa.png"
+    },
+    {
+     "queryId": "kerm-hebergement-fcfa",
+     "engine": "chatgpt",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/chatgpt-kerm-hebergement-fcfa.png"
+    },
+    {
+     "queryId": "boxe-toulouse",
+     "engine": "perplexity",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/perplexity-boxe-toulouse.png"
+    },
+    {
+     "queryId": "boxe-toulouse",
+     "engine": "google",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/google-boxe-toulouse.png"
+    },
+    {
+     "queryId": "boxe-toulouse",
+     "engine": "bing",
+     "method": "auto",
+     "status": "cited",
+     "matchedTerms": [
+      "Boxing Center"
+     ],
+     "screenshot": "/preuves/2026-12-03/bing-boxe-toulouse.png"
+    },
+    {
+     "queryId": "boxe-toulouse",
+     "engine": "chatgpt",
+     "method": "auto",
+     "status": "cited",
+     "matchedTerms": [
+      "Boxing Center"
+     ],
+     "screenshot": "/preuves/2026-12-03/chatgpt-boxe-toulouse.png"
+    },
+    {
+     "queryId": "restaurant-marocain-toulouse",
+     "engine": "perplexity",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/perplexity-restaurant-marocain-toulouse.png"
+    },
+    {
+     "queryId": "restaurant-marocain-toulouse",
+     "engine": "google",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/google-restaurant-marocain-toulouse.png"
+    },
+    {
+     "queryId": "restaurant-marocain-toulouse",
+     "engine": "bing",
+     "method": "auto",
+     "status": "cited",
+     "matchedTerms": [
+      "Beldi"
+     ],
+     "screenshot": "/preuves/2026-12-03/bing-restaurant-marocain-toulouse.png"
+    },
+    {
+     "queryId": "restaurant-marocain-toulouse",
+     "engine": "chatgpt",
+     "method": "auto",
+     "status": "cited",
+     "matchedTerms": [
+      "Beldi"
+     ],
+     "screenshot": "/preuves/2026-12-03/chatgpt-restaurant-marocain-toulouse.png"
+    },
+    {
+     "queryId": "conseil-commercial-jcbo",
+     "engine": "perplexity",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/perplexity-conseil-commercial-jcbo.png"
+    },
+    {
+     "queryId": "conseil-commercial-jcbo",
+     "engine": "google",
+     "method": "auto",
+     "status": "blocked",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/google-conseil-commercial-jcbo.png"
+    },
+    {
+     "queryId": "conseil-commercial-jcbo",
+     "engine": "bing",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/bing-conseil-commercial-jcbo.png"
+    },
+    {
+     "queryId": "conseil-commercial-jcbo",
+     "engine": "chatgpt",
+     "method": "auto",
+     "status": "not_cited",
+     "matchedTerms": [],
+     "screenshot": "/preuves/2026-12-03/chatgpt-conseil-commercial-jcbo.png"
+    }
+   ]
   }
  ]
 }

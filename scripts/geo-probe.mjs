@@ -90,17 +90,21 @@ const ENGINES = [
 
 async function dismissConsent(page) {
   // Google/Bing consent walls — click the reject/accept button if present
-  // (Bing's own dialog says just « Refuser », 2026-11-08).
-  for (const text of ['Tout refuser', 'Reject all', 'Refuser', 'Tout accepter', 'Accept all', 'Refuser tout', 'Rester déconnecté', 'Stay logged out']) {
-    try {
-      const btn = page.getByRole('button', { name: text, exact: true }).first()
-      if (await btn.isVisible({ timeout: 1200 })) {
-        await btn.click()
-        await page.waitForTimeout(1500)
-        break
+  // (Bing's own dialog says just « Refuser », 2026-11-08 — and since
+  // 2026-12-03 its « Refuser » / « Reject » is an <a>, role link, not a
+  // button: the whole December Bing column was shot under the modal).
+  outer: for (const text of ['Tout refuser', 'Reject all', 'Refuser', 'Reject', 'Tout accepter', 'Accept all', 'Refuser tout', 'Rester déconnecté', 'Stay logged out']) {
+    for (const role of ['button', 'link']) {
+      try {
+        const btn = page.getByRole(role, { name: text, exact: true }).first()
+        if (await btn.isVisible({ timeout: 600 })) {
+          await btn.click()
+          await page.waitForTimeout(1500)
+          break outer
+        }
+      } catch {
+        /* not present — fine */
       }
-    } catch {
-      /* not present — fine */
     }
   }
   // ChatGPT's login nag (and most dialogs) close on Escape; a stray close
