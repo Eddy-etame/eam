@@ -7,8 +7,15 @@
 # the per-route CSPs into the prebuilt edge config, deploy --prebuilt so the
 # hashes match the exact artifacts shipped. Verified A+ 2026-07-29.
 #
+# 2026-12-04: the repository moved to github.com/EddyEtame/eam and the project
+# to the Vercel team etameeddy01-1772 (the former team was blocked for fair
+# use on 2026-11-23). Until the VERCEL_TOKEN secret exists on this repository
+# the deploy job is SKIPPED, not failed: deploy from the PC with
+# `npm run deploy:aplus`.
+#
 # One-time setup: repo Settings → Secrets and variables → Actions →
-# New repository secret: VERCEL_TOKEN (create at vercel.com/account/tokens).
+# New repository secret: VERCEL_TOKEN (create at vercel.com/account/tokens,
+# scoped to the team that owns the project).
 name: Deploy A+ (prebuilt)
 
 on:
@@ -21,12 +28,31 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VERCEL_ORG_ID: team_Ru6PxeXQHAlGp0PQY6asmJov
-  VERCEL_PROJECT_ID: prj_tcTi537y7SVMHbLdhh4ZLtBGuR7I
+  VERCEL_ORG_ID: team_OmmHUkVrifzIh8m77I6ke0HZ
+  VERCEL_PROJECT_ID: prj_1mAsqBFhopnEA2zDiNSah7u7yqlb
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
 
 jobs:
+  # No deploy key, no deploy — and no red cross either.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -n "$VERCEL_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::VERCEL_TOKEN is not set on this repository — deploy skipped. Deploy from the PC (npm run deploy:aplus) or add the secret."
+          fi
+
   deploy:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
