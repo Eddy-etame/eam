@@ -1,0 +1,83 @@
+# Look at a change BEFORE it goes live — on GitHub's machine, not on a laptop.
+#
+# Production deploys on every push to main (deploy-aplus.yml), and the Vercel
+# project protects its preview addresses behind a sign-in, so there was no
+# place to see a change first except a local build — and a local build plus a
+# headless browser starves the laptop this site is written on (2026-12-04:
+# 1 GB of memory left). This job does it here instead: it builds the branch,
+# serves it, runs the verification rig (scripts/verify-site.mjs) against it
+# and keeps every capture as an artifact to download and LOOK at.
+#
+# How to use it — nothing runs on a push, it is always asked for:
+#   1. push the work to a side branch (convention: essai/<what-it-is>);
+#   2. Actions → « Essai » → Run workflow → pick that branch, and say what to
+#      look at: suite names of the rig and/or walk:<path> entries, e.g.
+#        prices offers walk:/fr/services walk:/fr/contact
+#   3. download the « essai » artifact: captures + the PASS/FAIL log.
+# Only then does the work go to main.
+name: Essai (build + captures)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suites:
+        description: 'What to look at: rig suites and/or walk:<path> entries, space separated'
+        required: true
+        default: 'prices offers'
+
+concurrency:
+  group: essai-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      # The rig drives the browser already installed on the machine: Edge on
+      # the laptop, Chrome on the runner.
+      EAM_BROWSER: chrome
+      SUITES: ${{ inputs.suites }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Lint (reported, never blocking the captures)
+        run: npm run lint 2>&1 | tee lint.log || true
+      - run: npm run build
+      - name: Serve the build
+        run: |
+          npx next start -p 3030 > server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null http://localhost:3030/fr && exit 0
+            sleep 1
+          done
+          echo "the server never answered"; cat server.log; exit 1
+      - name: Captures and checks
+        # bash with pipefail: a failed check fails the job (the captures are
+        # uploaded either way).
+        shell: bash
+        run: |
+          mkdir -p .verify
+          # SUITES is split on spaces on purpose (one argument per suite);
+          # set -f keeps a stray * from being expanded.
+          set -f
+          node scripts/verify-site.mjs http://localhost:3030 $SUITES 2>&1 | tee .verify/essai.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai
+          path: |
+            .verify/**/*.jpg
+            .verify/essai.log
+            lint.log
+            server.log
+          include-hidden-files: true
+          retention-days: 5

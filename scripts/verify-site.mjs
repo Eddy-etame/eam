@@ -10,9 +10,17 @@
  *   npm run build && npx next start -p 3030
  *   node scripts/verify-site.mjs http://localhost:3030            # every suite
  *   node scripts/verify-site.mjs http://localhost:3030 world home # chosen ones
+ *   node scripts/verify-site.mjs http://localhost:3030 walk:/fr/services
  *
- * Suites: prices · offers · pages · world · home · slow. Uses system Edge
- * (channel msedge) through the playwright devDependency.
+ * Suites: prices · offers · pages · world · home · slow — and walk:<path>,
+ * which walks ANY page screen by screen, desktop then phone, one capture per
+ * screen (never part of « every suite »: it is asked for by name).
+ *
+ * Uses the browser already on the machine through the playwright
+ * devDependency: Edge by default (channel msedge), or EAM_BROWSER=chrome.
+ * Without a spare 3 GB of memory, do not run this on the laptop: the
+ * « Essai » workflow (.github/workflows/essai.yml) runs it on GitHub's
+ * machine and keeps the captures. Exits 1 when a check fails.
  */
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
@@ -23,7 +31,7 @@ const SUITES = process.argv.slice(3)
 const OUT = path.join(process.cwd(), '.verify')
 mkdirSync(OUT, { recursive: true })
 
-const browser = await chromium.launch({ channel: 'msedge', headless: true })
+const browser = await chromium.launch({ channel: process.env.EAM_BROWSER ?? 'msedge', headless: true })
 const results = []
 const log = (ok, name, detail = '') => {
   results.push({ ok, name, detail })
@@ -361,11 +369,49 @@ async function slow() {
   }
 }
 
+// ── walk:<path> — any page, screen by screen, both viewports ────────────────
+async function walk(url) {
+  const name = 'walk' + url.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')
+  for (const mode of ['d', 'm']) {
+    const { ctx, page, errors } = await open(mode, url)
+    const vh = mode === 'd' ? 900 : 844
+    let worst = await overflow(page)
+    await shot(page, `${name}-${mode}-00`)
+    for (let i = 1; i <= 24; i++) {
+      const total = await page.evaluate(() => document.documentElement.scrollHeight)
+      const y = Math.min(i * Math.round(vh * 0.9), total - vh)
+      if (y <= 0) break
+      if (mode === 'd') await wheelTo(page, y)
+      else {
+        // Touch: native scroll (Lenis leaves touch alone).
+        await page.evaluate((to) => window.scrollTo(0, to), y)
+        await page.waitForTimeout(900)
+      }
+      worst = Math.max(worst, await overflow(page))
+      await shot(page, `${name}-${mode}-${String(i).padStart(2, '0')}`)
+      if (y >= total - vh) break
+    }
+    // A block still at opacity 0 once it has left the screen was never revealed.
+    const unseen = await page.evaluate(() =>
+      [...document.querySelectorAll('[data-reveal]')].filter((el) => {
+        const r = el.getBoundingClientRect()
+        return r.bottom < 0 && r.height > 0 && getComputedStyle(el).opacity === '0'
+      }).length,
+    )
+    log(unseen === 0, `[${mode}] nothing left invisible on ${url}`, String(unseen))
+    log(worst <= 0, `[${mode}] no horizontal overflow at any step of ${url}`, String(worst))
+    log(errors.length === 0, `[${mode}] console clean ${url}`, errors.join(' | '))
+    await ctx.close()
+  }
+}
+
 const all = { prices, offers, pages, world, home, slow }
 for (const s of SUITES.length ? SUITES : Object.keys(all)) {
   console.log(`\n===== ${s} =====`)
   try {
-    await all[s]()
+    if (s.startsWith('walk:')) await walk(s.slice(5))
+    else if (all[s]) await all[s]()
+    else log(false, `unknown suite ${s}`, `known: ${Object.keys(all).join(' ')} walk:<path>`)
   } catch (e) {
     log(false, `suite ${s} crashed`, String(e).slice(0, 300))
   }
@@ -374,3 +420,4 @@ await browser.close()
 const fails = results.filter((r) => !r.ok)
 console.log(`\n${results.length - fails.length}/${results.length} passed`)
 for (const f of fails) console.log('  FAIL', f.name, '—', f.detail)
+process.exitCode = fails.length ? 1 : 0
