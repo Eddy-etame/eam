@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { gsap, ScrollTrigger, SplitText, useGSAP } from '@/lib/gsap'
@@ -39,6 +39,11 @@ import type { Dictionary } from '@/i18n/dictionaries'
  * land on the open band. Reduced-motion: the static vertical crossing.
  * Both modes keep every word and link in the server-rendered DOM (SEO), plus
  * the plain <ol> index at the end.
+ *
+ * TWO PACES, side by side while Eddy chooses (2026-12-04) — see PACING. The
+ * public journey is the long one, untouched. `?traversee=courte` (or
+ * `=longue`) opens the try-out on the pinned journey: a switch between the
+ * two, and in the short pace a clickable index of the rooms.
  */
 
 // ── Visited-rooms persistence ────────────────────────────────────────────────
@@ -120,10 +125,46 @@ const washOf = (color: string) =>
   `linear-gradient(178deg, ${color}59 0%, ${color}24 34%, var(--c-deep) 76%)`
 
 // ── Journey pacing (pixels of scroll per phase) ─────────────────────────────
-const ENTER_VH = 0.55 // room clip-open, in viewport-heights of scroll
-const EXIT_VH = 0.45 // room clip-close
-const THROUGH_RATE = 0.6 // room content px advanced per scrolled px (>0.5 = brisk)
 const MIN_MOVE = 260 // approach beat even when panels are adjacent
+
+/**
+ * The two paces of the pinned journey.
+ *   longue — as shipped: each room plays its hero, a full screen of rundown
+ *            in display size, two full-width plates and a closing frame.
+ *            Measured 2026-11-08: about 130 000 px of document for sixteen
+ *            projects — nobody reaches the last rooms, and nothing lets a
+ *            visitor jump to one.
+ *   courte — the audit's proposal: the rundown at reading size beside the
+ *            two plates at a third, on ONE screen; the rail and the room
+ *            move faster under the same scroll; a short rest before leaving
+ *            stands in for the closing frame. About three screens a project.
+ */
+const PACES = ['longue', 'courte'] as const
+type Pace = (typeof PACES)[number]
+const PACING: Record<
+  Pace,
+  {
+    /** room clip-open and clip-close, in viewport-heights of scroll */
+    enter: number
+    exit: number
+    /** room content px advanced per scrolled px */
+    rate: number
+    /** scroll spent per px of rail travel (1 = one for one) */
+    move: number
+    /** rest inside the room before it closes, in viewport-heights */
+    hold: number
+  }
+> = {
+  longue: { enter: 0.55, exit: 0.45, rate: 0.6, move: 1, hold: 0 },
+  courte: { enter: 0.45, exit: 0.38, rate: 0.9, move: 0.5, hold: 0.28 },
+}
+
+const subscribeNever = () => () => {}
+/** The pace asked for in the address (`?traversee=`), read once in a browser. */
+const askedPace = (): Pace | null => {
+  const asked = new URLSearchParams(window.location.search).get('traversee')
+  return asked && (PACES as readonly string[]).includes(asked) ? (asked as Pace) : null
+}
 
 export function MicrodidactTraversee({
   locale,
@@ -146,6 +187,28 @@ export function MicrodidactTraversee({
   const [rebuild, setRebuild] = useState(0)
   const [idx, setIdx] = useState(1)
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set())
+
+  // The pace. The address decides first (no state set in an effect); the
+  // switch overrides it. Without either, the public journey: longue, and
+  // none of the try-out's controls.
+  const asked = useSyncExternalStore(subscribeNever, askedPace, () => null)
+  const [chosen, setChosen] = useState<Pace | null>(null)
+  const pace: Pace = chosen ?? asked ?? 'longue'
+  const trial = asked !== null || chosen !== null
+  /** Jump to a room — set by the journey once its timeline is measured. */
+  const jumpRef = useRef<((i: number) => void) | null>(null)
+  /** The room the walker is in, and the one to put them back in after a switch. */
+  const activeRef = useRef(0)
+  const restoreRef = useRef<number | null>(null)
+
+  const choosePace = (next: Pace) => {
+    if (next === pace) return
+    restoreRef.current = activeRef.current
+    setChosen(next)
+    const url = new URL(window.location.href)
+    url.searchParams.set('traversee', next)
+    window.history.replaceState(null, '', url)
+  }
 
   useEffect(() => {
     const sync = () => setSeen(new Set(readRoomsSeen()))
@@ -339,8 +402,9 @@ export function MicrodidactTraversee({
         return { focusX, clip }
       })
 
-      const ENTER = vh * ENTER_VH
-      const EXIT = vh * EXIT_VH
+      const P = PACING[pace]
+      const ENTER = vh * P.enter
+      const EXIT = vh * P.exit
 
       // Segment bookkeeping for the counter, hash and arrow keys.
       const segs: { start: number; open: number; close: number; end: number }[] = []
@@ -357,7 +421,7 @@ export function MicrodidactTraversee({
         const { focusX, clip } = geo[i]
 
         // [MOVE] — the rail carries the next panel to centre.
-        const moveDist = Math.max(MIN_MOVE, Math.abs(focusX - prevX))
+        const moveDist = Math.max(MIN_MOVE, Math.abs(focusX - prevX) * P.move)
         const moveStart = cursor
         tl.to(track, { x: -focusX, duration: moveDist }, moveStart)
 
@@ -429,11 +493,12 @@ export function MicrodidactTraversee({
 
         // [THROUGH] — the room's column plays under the same scroll.
         const colScroll = col ? Math.max(0, col.scrollHeight - vh) : 0
-        const through = colScroll / THROUGH_RATE
+        const through = colScroll / P.rate
         if (col && colScroll > 0) {
           tl.fromTo(col, { y: 0 }, { y: -colScroll, duration: through }, open)
         }
-        cursor = open + through
+        // [REST] — courte only: the interior holds still for a beat, to be read.
+        cursor = open + through + vh * P.hold
 
         // [EXIT] — the image warps back into its panel; the rail resumes.
         tl.to(room, { clipPath: clip, duration: EXIT }, cursor)
@@ -457,7 +522,8 @@ export function MicrodidactTraversee({
         : null
 
       let lastActive = -1
-      let lastInRoom = false
+      // undefined = nothing asked yet (null is a real ask: "no hash")
+      let lastWanted: string | null | undefined
       let urlWriteTimer: ReturnType<typeof setTimeout> | undefined
       const st = ScrollTrigger.create({
         animation: tl,
@@ -475,6 +541,7 @@ export function MicrodidactTraversee({
             px >= segs[active].open - ENTER * 0.4 && px <= segs[active].close + EXIT * 0.4
           if (active !== lastActive) {
             lastActive = active
+            activeRef.current = active
             setIdx(active + 1)
           }
           // The URL follows the walk — DEBOUNCED. Writing synchronously inside
@@ -484,9 +551,12 @@ export function MicrodidactTraversee({
           // navigation (caught: the «Tous» filter chip did nothing). Writing
           // only after 250ms of scroll calm means a pending navigation always
           // commits first, and the calm-time write reads the NEW location.
-          if (inRoom !== lastInRoom || (inRoom && !location.hash.endsWith(projects[active].slug))) {
-            lastInRoom = inRoom
-            const targetHash = inRoom ? `#salle-${projects[active].slug}` : null
+          // The pending write is replaced whenever the wanted hash changes —
+          // comparing only "in a room or not" let a write scheduled for one
+          // room land after the walker had moved to another (2026-12-04).
+          const targetHash = inRoom ? `#salle-${projects[active].slug}` : null
+          if (targetHash !== lastWanted || (inRoom && !location.hash.endsWith(projects[active].slug))) {
+            lastWanted = targetHash
             clearTimeout(urlWriteTimer)
             urlWriteTimer = setTimeout(() => {
               try {
@@ -515,9 +585,50 @@ export function MicrodidactTraversee({
         const i = projects.findIndex((p) => p.slug === m[1])
         if (i >= 0) window.scrollTo({ top: scrollYFor(i), behavior: 'auto' })
       }
-      // After layout settles (pin spacers in place), honour an arriving hash.
-      requestAnimationFrame(() => requestAnimationFrame(jumpToHash))
+      // After layout settles (pin spacers in place), honour an arriving hash —
+      // unless a pace switch is about to put the walker back in their room.
+      if (restoreRef.current === null) requestAnimationFrame(() => requestAnimationFrame(jumpToHash))
       window.addEventListener('hashchange', jumpToHash)
+
+      // The index: a deliberate cut. The stage dips to the ground colour, the
+      // scroll lands on the room and the scrub is told to land with it —
+      // without that, its one-second catch-up replays every room on the way.
+      const veil = root.querySelector<HTMLElement>('[data-tr-veil]')
+      const land = (i: number) => {
+        const top = scrollYFor(i)
+        const lenis = window.__eamLenis
+        if (lenis) {
+          // Lenis clamps a target to the page height it last measured, and
+          // it measures on a 250 ms debounce: right after the pin changed
+          // length that height is stale, and the landing fell short.
+          lenis.resize()
+          lenis.scrollTo(top, { immediate: true, force: true })
+        } else window.scrollTo({ top, behavior: 'auto' })
+        ScrollTrigger.update()
+        st.getTween()?.progress(1)
+      }
+      jumpRef.current = (i: number) => {
+        if (!veil) return land(i)
+        gsap.killTweensOf(veil)
+        gsap
+          .timeline()
+          .to(veil, { autoAlpha: 1, duration: 0.16, ease: 'power1.out' })
+          .add(() => land(i))
+          .to(veil, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, '+=0.06')
+      }
+
+      // A pace switched mid-walk: the pin just changed length, so everything
+      // below it measures again, then the walker is put back in the room
+      // they were in.
+      let restoreFrame = 0
+      if (restoreRef.current !== null) {
+        const back = restoreRef.current
+        restoreRef.current = null
+        restoreFrame = requestAnimationFrame(() => {
+          ScrollTrigger.refresh()
+          land(gsap.utils.clamp(0, projects.length - 1, back))
+        })
+      }
 
       const onKey = (e: KeyboardEvent) => {
         if (!st.isActive || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return
@@ -532,12 +643,19 @@ export function MicrodidactTraversee({
 
       return () => {
         clearTimeout(urlWriteTimer)
+        cancelAnimationFrame(restoreFrame)
+        jumpRef.current = null
+        if (veil) {
+          gsap.killTweensOf(veil)
+          gsap.set(veil, { autoAlpha: 0 })
+        }
         window.removeEventListener('hashchange', jumpToHash)
         window.removeEventListener('keydown', onKey)
         splits.forEach((s) => s.revert())
       }
     },
-    { scope, dependencies: [enhanced, rebuild], revertOnUpdate: true },
+    // pace: another timeline. trial: other instruments, so another progress line.
+    { scope, dependencies: [enhanced, rebuild, pace, trial], revertOnUpdate: true },
   )
 
   return (
@@ -576,30 +694,117 @@ export function MicrodidactTraversee({
                 i={i}
                 total={projects.length}
                 eager={i === 0}
+                pace={pace}
               />
             ))}
           </div>
 
-          {/* The crossing's instruments — tabular counter + gold progress */}
+          {/* The cut of an index jump: above the rooms, under the instruments */}
           <div
+            data-tr-veil
             aria-hidden
-            className="pointer-events-none absolute bottom-8 right-6 z-40 flex w-[min(38vw,460px)] items-center gap-5 md:right-12"
+            className="pointer-events-none invisible absolute inset-0 z-[35] opacity-0"
+            style={{ background: 'var(--c-deep)' }}
+          />
+
+          {/* The crossing's instruments — tabular counter + gold progress.
+              In the try-out (?traversee=…) the same slim row also carries
+              the pace switch: it stays under the panels' names, as the
+              instruments always have. */}
+          <div
+            className={`pointer-events-none absolute bottom-8 right-6 z-40 flex items-center gap-5 md:right-12 ${
+              trial ? 'w-[min(56vw,680px)]' : 'w-[min(38vw,460px)]'
+            }`}
           >
+            {trial && (
+              <div
+                role="group"
+                aria-label={dict.rooms.pace.label}
+                className="text-mono-label pointer-events-auto flex shrink-0 items-center gap-0.5 rounded-full border border-white/10 bg-black/55 p-1 backdrop-blur-md"
+              >
+                {PACES.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    aria-pressed={pace === p}
+                    onClick={() => choosePace(p)}
+                    className={`rounded-full px-3.5 py-1.5 transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E8C987] ${
+                      pace === p ? 'bg-white/10 text-[#E8C987]' : 'text-white/55 hover:text-white'
+                    }`}
+                  >
+                    {dict.rooms.pace[p]}
+                  </button>
+                ))}
+              </div>
+            )}
             {/* The arrows work — tell people (fixed hex: rides over the rooms) */}
-            <span className="text-mono-label hidden lg:inline" style={{ color: '#8892A466' }}>
+            <span aria-hidden className="text-mono-label hidden lg:inline" style={{ color: '#8892A466' }}>
               ← →
             </span>
-            <span className="hairline relative flex-1">
+            <span aria-hidden className="hairline relative flex-1">
               <span
                 ref={progressRef}
                 className="absolute inset-0 bg-gold"
                 style={{ transform: 'scaleX(0)', transformOrigin: 'left center' }}
               />
             </span>
-            <span className="text-mono-label text-gold [font-variant-numeric:tabular-nums]">
+            <span
+              aria-hidden
+              data-tr-count
+              className="text-mono-label text-gold [font-variant-numeric:tabular-nums]"
+            >
               {pad(idx)} / {pad(projects.length)}
             </span>
           </div>
+
+          {/* The index — try-out, short pace. A spine on the right edge, the
+              one strip of the stage neither a panel's name nor a room's
+              text ever reaches: every room is one click away, the current
+              one in gold, the visited ones brighter; an entry names its
+              room under the pointer and under the keyboard's focus — never
+              after a click (the focus a click leaves behind is let go, or
+              the label would stay up over the room). Real links
+              (#salle-<slug>): the click is taken over for a clean cut, the
+              href stays true. */}
+          {trial && pace === 'courte' && (
+            <nav
+              aria-label={dict.rooms.index}
+              className="absolute right-3 top-1/2 z-40 -translate-y-1/2 md:right-5"
+            >
+              <ol className="rounded-full border border-white/10 bg-black/55 px-1 py-2.5 backdrop-blur-md">
+                {projects.map((project, i) => (
+                  <li key={project.slug} className="relative">
+                    <a
+                      href={`#salle-${project.slug}`}
+                      aria-label={`${pad(i + 1)} — ${project.name}`}
+                      aria-current={i === idx - 1 ? 'true' : undefined}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        jumpRef.current?.(i)
+                        // detail > 0: a pointer click (a key press reports 0).
+                        if (e.detail > 0) e.currentTarget.blur()
+                      }}
+                      className={`peer text-mono-label block rounded-full px-2.5 py-[0.3rem] tracking-[0.04em] transition-colors duration-300 [font-variant-numeric:tabular-nums] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E8C987] ${
+                        i === idx - 1
+                          ? 'bg-white/10 text-[#E8C987]'
+                          : seen.has(project.slug)
+                            ? 'text-white/80'
+                            : 'text-white/45'
+                      }`}
+                    >
+                      {pad(i + 1)}
+                    </a>
+                    <span
+                      aria-hidden
+                      className="text-mono-label pointer-events-none absolute right-full top-1/2 mr-3 -translate-y-1/2 translate-x-1.5 whitespace-nowrap rounded-full border border-white/10 bg-black/75 px-3.5 py-1.5 text-white opacity-0 backdrop-blur-md transition duration-200 peer-hover:translate-x-0 peer-hover:opacity-100 peer-focus-visible:translate-x-0 peer-focus-visible:opacity-100"
+                    >
+                      {project.name}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
         </div>
       ) : (
         /* ── Vertical journey — band + room digest per project ──────────── */
@@ -854,6 +1059,7 @@ function Room({
   i,
   total,
   eager,
+  pace,
 }: {
   project: Project
   next: Project
@@ -863,11 +1069,41 @@ function Room({
   i: number
   total: number
   eager: boolean
+  pace: Pace
 }) {
   const hero = heroOf(project)
   const strip = stripOf(project)
   const { projet, travail } = rundownOf(project, locale)
   const alt = `${project.name} — ${categoryLabels[project.category][locale]}`
+
+  /** The ways out of a room — the live site, the case study, the ask. */
+  const ways = (
+    <>
+      {visitUrl(project) && (
+        <a
+          href={visitUrl(project) ?? undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-mono-label inline-flex items-center gap-2 text-gold-bright transition-colors duration-300 hover:text-gold"
+        >
+          {dict.rooms.visit} <span aria-hidden>↗</span>
+        </a>
+      )}
+      <Link
+        href={localizedPath(locale, `work/${project.slug}`)}
+        className="text-mono-label text-white/60 transition-colors duration-300 hover:text-white"
+      >
+        {dict.common.viewCase} →
+      </Link>
+      {/* Dark stage → fixed hex, never theme tokens (legibility law) */}
+      <Link
+        href={localizedPath(locale, 'contact')}
+        className="text-mono-label text-[#E8C987] transition-colors duration-300 hover:text-white"
+      >
+        {dict.conversion.roomAsk} →
+      </Link>
+    </>
+  )
 
   const bleed = (dim: boolean) =>
     hero ? (
@@ -938,72 +1174,106 @@ function Room({
           </span>
         </div>
 
-        {/* 2 — the rundown: what it was / what we did */}
-        <div className="mx-auto grid min-h-[88svh] w-full max-w-[1440px] content-center gap-12 px-6 py-[8svh] md:px-12 lg:grid-cols-2 lg:gap-20">
-          <div>
-            <h4 className="text-mono-label font-body text-gold">{dict.rooms.projet}</h4>
-            <p className="mt-6 text-xl leading-relaxed text-white/90 md:text-2xl">{projet}</p>
-          </div>
-          <div>
-            <h4 className="text-mono-label font-body text-gold">{dict.rooms.travail}</h4>
-            <p className="mt-6 text-xl leading-relaxed text-white/90 md:text-2xl">{travail}</p>
-            <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-              {visitUrl(project) && (
-                <a
-                  href={visitUrl(project) ?? undefined}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-mono-label inline-flex items-center gap-2 text-gold-bright transition-colors duration-300 hover:text-gold"
-                >
-                  {dict.rooms.visit} <span aria-hidden>↗</span>
-                </a>
-              )}
-              <Link
-                href={localizedPath(locale, `work/${project.slug}`)}
-                className="text-mono-label text-white/60 transition-colors duration-300 hover:text-white"
-              >
-                {dict.common.viewCase} →
-              </Link>
-              {/* Dark stage → fixed hex, never theme tokens (legibility law) */}
-              <Link
-                href={localizedPath(locale, 'contact')}
-                className="text-mono-label text-[#E8C987] transition-colors duration-300 hover:text-white"
-              >
-                {dict.conversion.roomAsk} →
-              </Link>
+        {pace === 'courte' ? (
+          /* 2 — courte: the whole interior on ONE screen. The rundown at
+             reading size, the two deeper screens at a third, the ways out,
+             and what comes next. Taller than the screen only when the text
+             needs it: the journey scrolls the column to its end, so nothing
+             is ever clipped. The bottom padding is the instruments' room,
+             the right one the index's. */
+          <div className="mx-auto grid min-h-svh w-full max-w-[1560px] content-center gap-x-16 gap-y-10 px-6 pb-[14svh] pt-[13svh] md:px-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:pr-28">
+            <div className="max-w-[38rem]">
+              <h4 className="text-mono-label font-body text-gold">{dict.rooms.projet}</h4>
+              <p className="mt-4 text-lg leading-relaxed text-white/90">{projet}</p>
+              <h4 className="text-mono-label mt-9 font-body text-gold">{dict.rooms.travail}</h4>
+              <p className="mt-4 text-lg leading-relaxed text-white/90">{travail}</p>
+              <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4">{ways}</div>
+            </div>
+            <div>
+              {strip.length > 0 ? (
+                /* Two plates, the second laid over the corner of the first:
+                   each a third of the screen, large enough to be read. */
+                <div>
+                  {strip.map((src, s) => (
+                    <div
+                      key={src}
+                      className={`relative aspect-[16/10] w-[66%] overflow-hidden rounded-lg border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.5)] ${
+                        s === 1 ? '-mt-[20%] ml-auto' : ''
+                      }`}
+                    >
+                      <Image
+                        src={src}
+                        alt={`${alt} — ${pad(s + 2)}`}
+                        fill
+                        sizes="(min-width: 1560px) 520px, 34vw"
+                        className="object-cover object-top"
+                      />
+                    </div>
+                  ))}
+                </div>
+              ) : hero ? (
+                <div className="relative aspect-[16/10] w-[62%] overflow-hidden rounded-lg border border-white/10">
+                  <Image src={hero} alt="" fill sizes="34vw" className="object-cover object-top" />
+                </div>
+              ) : null}
+              <p className="text-mono-label mt-9 text-white/55">
+                {isLast ? dict.rooms.back : dict.rooms.next}
+                <span aria-hidden className="px-2.5 text-white/30">
+                  ·
+                </span>
+                <span className="text-white/90">{isLast ? 'Microdidact ✓' : next.name}</span>
+                <span aria-hidden className="pl-3 text-[#E8C987]">
+                  ↓
+                </span>
+              </p>
             </div>
           </div>
-        </div>
-
-        {/* 3 — deeper screens, full-width plates */}
-        {strip.map((src, s) => (
-          <div key={src} className="relative mx-auto w-[min(90vw,1560px)] py-[4svh]">
-            <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-white/10">
-              <Image
-                src={src}
-                alt={`${alt} — ${pad(s + 2)}`}
-                fill
-                sizes="90vw"
-                className="object-cover object-top"
-              />
+        ) : (
+          <>
+            {/* 2 — the rundown: what it was / what we did */}
+            <div className="mx-auto grid min-h-[88svh] w-full max-w-[1440px] content-center gap-12 px-6 py-[8svh] md:px-12 lg:grid-cols-2 lg:gap-20">
+              <div>
+                <h4 className="text-mono-label font-body text-gold">{dict.rooms.projet}</h4>
+                <p className="mt-6 text-xl leading-relaxed text-white/90 md:text-2xl">{projet}</p>
+              </div>
+              <div>
+                <h4 className="text-mono-label font-body text-gold">{dict.rooms.travail}</h4>
+                <p className="mt-6 text-xl leading-relaxed text-white/90 md:text-2xl">{travail}</p>
+                <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">{ways}</div>
+              </div>
             </div>
-          </div>
-        ))}
 
-        {/* 4 — the frame you leave through: the same image, and what's next */}
-        <div className="relative flex h-svh items-center justify-center overflow-hidden">
-          <div aria-hidden className="absolute inset-0">{bleed(true)}</div>
-          <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent to-black/60" />
-          <div className="relative px-6 text-center">
-            <p className="text-mono-label text-gold">
-              {isLast ? dict.rooms.back : dict.rooms.next}
-            </p>
-            <p className="mt-5 font-display text-[clamp(2.25rem,5.5vw,5rem)] leading-[1.02] text-white">
-              {isLast ? 'Microdidact ✓' : next.name}
-            </p>
-            <p className="text-mono-label mt-8 text-white/50">{dict.rooms.scrollHint} ↓</p>
-          </div>
-        </div>
+            {/* 3 — deeper screens, full-width plates */}
+            {strip.map((src, s) => (
+              <div key={src} className="relative mx-auto w-[min(90vw,1560px)] py-[4svh]">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-white/10">
+                  <Image
+                    src={src}
+                    alt={`${alt} — ${pad(s + 2)}`}
+                    fill
+                    sizes="90vw"
+                    className="object-cover object-top"
+                  />
+                </div>
+              </div>
+            ))}
+
+            {/* 4 — the frame you leave through: the same image, and what's next */}
+            <div className="relative flex h-svh items-center justify-center overflow-hidden">
+              <div aria-hidden className="absolute inset-0">{bleed(true)}</div>
+              <span aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent to-black/60" />
+              <div className="relative px-6 text-center">
+                <p className="text-mono-label text-gold">
+                  {isLast ? dict.rooms.back : dict.rooms.next}
+                </p>
+                <p className="mt-5 font-display text-[clamp(2.25rem,5.5vw,5rem)] leading-[1.02] text-white">
+                  {isLast ? 'Microdidact ✓' : next.name}
+                </p>
+                <p className="text-mono-label mt-8 text-white/50">{dict.rooms.scrollHint} ↓</p>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </section>
   )

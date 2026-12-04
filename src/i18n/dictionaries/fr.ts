@@ -336,6 +336,9 @@ export const fr = {
     visit: 'Voir le site en ligne',
     next: 'Projet suivant',
     back: 'Retour au registre',
+    /** The pinned journey's try-out (?traversee=…): the index and the pace switch. */
+    index: 'Aller à un projet',
+    pace: { label: 'Rythme de la traversée', longue: 'Longue', courte: 'Courte' },
   },
   microdidact: {
     meta: {
