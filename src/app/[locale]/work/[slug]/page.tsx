@@ -238,7 +238,11 @@ export default async function CaseStudyPage({
         <div className="mx-auto grid max-w-[1640px] gap-16 lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <h2 className="text-mono-label text-faint">{dict.caseStudy.overview}</h2>
-            <p className="mt-5 text-2xl leading-relaxed text-ink">{project.description[locale]}</p>
+            {/* Reading size on a phone (Eddy, 2026-12-04): at the lead size a
+                long overview filled two and a half screens between the cover
+                and the challenge. The lead size returns where a line can
+                hold it, from md. */}
+            <p className="mt-5 text-lg leading-relaxed text-ink md:text-2xl">{project.description[locale]}</p>
             {/* An event site says when and where — the affiche line of its card. */}
             {project.event && (
               <p className="text-mono-label mt-6 flex flex-wrap gap-x-2 gap-y-1 text-gold-bright">
