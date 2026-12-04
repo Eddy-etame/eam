@@ -1,18 +1,29 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Reveal } from '@/components/ui/Reveal'
+import { ClientMarks, type ClientMark } from '@/components/sections/ClientMarks'
 import { clients } from '@/lib/clients'
+import engraved from '@/lib/engraved.json'
+import { getProject, categoryLabels } from '@/lib/projects'
 import { localizedPath } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 
+const ENGRAVED = engraved as Record<string, number[]>
+
 /**
- * "Ils nous font confiance" — a calm, slow marquee of real client logos.
- * Each brand sits on a uniform white plaque so colourful badges and clean
- * wordmarks read coherently across themes, and links straight to its case
- * study. Pure-CSS loop; pauses on hover; static + centred under reduced
- * motion (the repeated set is hidden).
+ * "Ils nous font confiance" — the client marks, each a link to its case study.
+ *
+ * Public default (skin `cartes`): a calm, slow marquee of the logos in their
+ * own colours on uniform white plaques. Pure-CSS loop; pauses on hover.
+ *
+ * Under review since 2026-12-04 (Eddy: « redone as engraved gold marks in the
+ * site's blazon language … I want to see what that looks like »): two gold
+ * skins, reachable with `?plaques=armorial` or `?plaques=frise`, rendered by
+ * ClientMarks from engraving masks cut out of the clients' OWN logo files
+ * (scripts/engrave-logos.py — nothing is redrawn). The skin he picks becomes
+ * the default and the other two go.
  */
 export function Clients({ locale, dict }: { locale: Locale; dict: Dictionary }) {
   const t = dict.clients
@@ -22,8 +33,25 @@ export function Clients({ locale, dict }: { locale: Locale; dict: Dictionary }) 
   const half = Array.from({ length: FILL }, () => clients).flat()
   const row = [...half, ...half]
 
+  const marks: ClientMark[] = clients.flatMap((c) => {
+    const key = c.logo.replace(/^.*\//, '').replace(/\.[a-z]+$/, '')
+    const size = ENGRAVED[key]
+    if (!size) return []
+    const project = getProject(c.slug)
+    return [
+      {
+        name: c.name,
+        href: localizedPath(locale, `work/${c.slug}`),
+        mask: `/logos/engraved/${key}.png`,
+        ratio: Number((size[0] / size[1]).toFixed(4)),
+        scale: size[2] ?? 1,
+        caption: project ? `${categoryLabels[project.category][locale]} · ${project.year}` : '',
+      },
+    ]
+  })
+
   return (
-    <section className="relative overflow-hidden border-t border-line py-20 md:py-28">
+    <section data-plaques="cartes" className="relative overflow-hidden border-t border-line py-20 md:py-28">
       <div className="mx-auto max-w-[1640px] px-6 md:px-12 lg:px-20">
         <Reveal className="max-w-3xl">
           <p className="text-mono-label text-gold/85">{t.eyebrow}</p>
@@ -31,7 +59,7 @@ export function Clients({ locale, dict }: { locale: Locale; dict: Dictionary }) 
         </Reveal>
       </div>
 
-      <div className="eam-marquee group relative mt-12 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] md:mt-16">
+      <div className="eam-cards eam-marquee group relative mt-12 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)] md:mt-16">
         <ul className="eam-marquee-track" style={{ animationDuration: `${half.length * 4.5}s` }}>
           {row.map((c, i) => {
             const announced = i < clients.length
@@ -63,6 +91,8 @@ export function Clients({ locale, dict }: { locale: Locale; dict: Dictionary }) 
           })}
         </ul>
       </div>
+
+      <ClientMarks marks={marks} legend={t.legend} labels={t.skins} />
     </section>
   )
 }

@@ -59,6 +59,8 @@ export const fr = {
   clients: {
     eyebrow: 'Ils nous font confiance',
     title: 'Des marques qui nous ont choisis.',
+    legend: 'Chaque marque ouvre son étude de cas',
+    skins: { cartes: 'Cartes', armorial: 'Armorial', frise: 'Frise' },
   },
   proofs: {
     aria: 'Preuves vérifiables',
