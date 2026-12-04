@@ -445,7 +445,7 @@
   }
 }
 
-/*── CLIENT MARQUEE ─────────────────────────────────────────────────────────*/
+/*── MARQUEE (the strip of words) ───────────────────────────────────────────*/
 @keyframes eam-marquee {
   from { transform: translate3d(0, 0, 0); }
   to   { transform: translate3d(-50%, 0, 0); }
@@ -466,28 +466,48 @@
   .eam-marquee-track { animation-duration: 96s !important; }
 }
 
-/*── CLIENT MARKS — engraved gold ───────────────────────────────────────────
-   Under review (2026-12-04): the section carries data-plaques — `cartes` (the
-   public default: white plaques above), `armorial` or `frise` (ClientMarks).
-   A mark is the client's own logo cut into a mask (scripts/engrave-logos.py)
-   and filled with the theme's foil; --lit (0.32 at rest → 1 under the light)
-   polishes it. Two thin lips sell the cut: the upper-left inner edge sits in
-   shadow, the lower-right one catches the light. */
+/*── A HAIRLINE FRAME WITH TWO CORNER TICKS ─────────────────────────────────
+   The armorial grammar of the site: the roll of client marks sits in one, and
+   so does the option block of an offer (Signature). As a link it answers. */
+.eam-frame {
+  position: relative;
+  border-block: 1px solid var(--c-line);
+  transition: border-color 0.4s ease;
+}
+.eam-frame::before,
+.eam-frame::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--c-line-strong);
+  pointer-events: none;
+  transition: border-color 0.4s ease;
+}
+.eam-frame::before { top: -1px; left: 0; border-right: 0; border-bottom: 0; }
+.eam-frame::after { right: 0; bottom: -1px; border-left: 0; border-top: 0; }
+a.eam-frame:hover,
+a.eam-frame:focus-visible { border-color: var(--c-line-strong); }
+a.eam-frame:hover::before,
+a.eam-frame:hover::after,
+a.eam-frame:focus-visible::before,
+a.eam-frame:focus-visible::after { border-color: var(--c-gold); }
+
+/*── CLIENT MARKS — an armorial in engraved gold ────────────────────────────
+   Eddy's choice, 2026-12-04, over white logo plaques and over a drifting
+   frieze. A mark is the client's own logo cut into a mask
+   (scripts/engrave-logos.py) and filled with the foil; --lit (0.32 at rest →
+   1 under the light) polishes it. Two thin lips sell the cut: the upper-left
+   inner edge sits in shadow, the lower-right one catches the light. */
 @property --lit {
   syntax: '<number>';
   inherits: true;
   initial-value: 0.32;
 }
-.eam-marks-field { display: none; }
-[data-plaques='armorial'] .eam-cards,
-[data-plaques='frise'] .eam-cards { display: none; }
-[data-plaques='armorial'] .eam-marks-field,
-[data-plaques='frise'] .eam-marks-field { display: block; }
-
 .eam-marks-field {
   margin-top: 3rem;
   padding-inline: 1.5rem;
-  --mark-h: 2.5rem;
+  --mark-h: 2.3rem;
   /* Gold is this field's own metal: the chapter palettes morph the page
      around it, but the marks stay gold until they leave the screen — the
      custom properties below would otherwise snap to steel the moment the
@@ -503,14 +523,35 @@
   --c-faint: #7b869c;
   --c-muted: #8892a4;
 }
+.eam-marks-viewport {
+  max-width: 1480px;
+  margin-inline: auto;
+  padding: clamp(1.6rem, 3.6vw, 2.9rem) clamp(0.25rem, 2vw, 2rem);
+}
+/* Twenty marks in deliberate rows — 4 × 5 on a phone, 5 × 4 on a tablet,
+   10 × 2 on a wide screen — each centred in a cell as tall as the tallest
+   mark, so every row shares one axis whatever the marks' own heights. */
 .eam-marks-list {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
+  row-gap: clamp(1.5rem, 3.2vw, 2.4rem);
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.eam-marks-list > li {
+  display: flex;
+  flex: 0 0 25%;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--mark-h) * 1.28);
+}
 .eam-mark {
+  /* Said here too: a browser without @property has no initial value to fall
+     back on, and every calc() below would be void — the marks would vanish. */
+  --lit: 0.32;
   position: relative;
   display: block;
   flex: none;
@@ -575,109 +616,18 @@
 }
 .eam-marks-legend > span { transition: color 0.5s ease; }
 .eam-marks-legend[data-lit] > span:first-child { color: var(--c-gold); }
-.eam-marks-switch {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-bottom: 2rem;
-}
-.eam-marks-switch button {
-  padding: 0.55rem 0.95rem;
-  border: 1px solid var(--c-line);
-  border-radius: 999px;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: var(--c-muted);
-  transition: color 0.3s ease, border-color 0.3s ease;
-}
-.eam-marks-switch button[aria-pressed='true'] {
-  border-color: var(--c-line-strong);
-  color: var(--c-gold);
-}
-
-/* Armorial — a roll of arms: the marks set in rows inside a hairline frame
-   with the corner ticks of the site's share cards. */
-[data-plaques='armorial'] .eam-marks-field { --mark-h: 2.3rem; }
-[data-plaques='armorial'] .eam-marks-viewport {
-  position: relative;
-  max-width: 1480px;
-  margin-inline: auto;
-  padding: clamp(1.6rem, 3.6vw, 2.9rem) clamp(0.25rem, 2vw, 2rem);
-  border-block: 1px solid var(--c-line);
-}
-[data-plaques='armorial'] .eam-marks-viewport::before,
-[data-plaques='armorial'] .eam-marks-viewport::after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border: 1px solid var(--c-line-strong);
-}
-[data-plaques='armorial'] .eam-marks-viewport::before { top: -1px; left: 0; border-right: 0; border-bottom: 0; }
-[data-plaques='armorial'] .eam-marks-viewport::after { right: 0; bottom: -1px; border-left: 0; border-top: 0; }
-/* Twenty marks in deliberate rows — 4 × 5 on a phone, 5 × 4 on a tablet,
-   10 × 2 on a wide screen — each centred in a cell as tall as the tallest
-   mark, so every row shares one axis whatever the marks' own heights. */
-[data-plaques='armorial'] .eam-marks-list {
-  flex-wrap: wrap;
-  justify-content: center;
-  row-gap: clamp(1.5rem, 3.2vw, 2.4rem);
-}
-[data-plaques='armorial'] .eam-marks-list > li {
-  display: flex;
-  flex: 0 0 25%;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(var(--mark-h) * 1.28);
-}
-[data-plaques='armorial'] .eam-marks-list > li.eam-mark-repeat { display: none; }
 @media (min-width: 640px) {
-  [data-plaques='armorial'] .eam-marks-field { --mark-h: 2.9rem; }
-  [data-plaques='armorial'] .eam-marks-list > li { flex-basis: 20%; }
+  .eam-marks-field { --mark-h: 2.9rem; }
+  .eam-marks-list > li { flex-basis: 20%; }
 }
-@media (min-width: 1280px) {
-  [data-plaques='armorial'] .eam-marks-field { --mark-h: 3.3rem; }
-  [data-plaques='armorial'] .eam-marks-list > li { flex-basis: 10%; }
-}
-
-/* Frise — one line that drifts under a fixed light, marked by two ticks. */
-[data-plaques='frise'] .eam-marks-field { padding-inline: 0; --mark-h: 2.9rem; }
-[data-plaques='frise'] .eam-marks-viewport {
-  position: relative;
-  overflow: hidden;
-  padding-block: 1.6rem;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-}
-[data-plaques='frise'] .eam-marks-viewport::before,
-[data-plaques='frise'] .eam-marks-viewport::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  width: 1px;
-  height: 0.7rem;
-  background: var(--c-line-strong);
-}
-[data-plaques='frise'] .eam-marks-viewport::before { top: 0; }
-[data-plaques='frise'] .eam-marks-viewport::after { bottom: 0; }
-[data-plaques='frise'] .eam-marks-list {
-  width: max-content;
-  animation: eam-marquee var(--frise-d, 104s) linear infinite;
-  will-change: transform;
-}
-[data-plaques='frise'] .eam-marks-list > li { padding-right: clamp(2.6rem, 6vw, 4.8rem); }
-[data-plaques='frise'] .eam-marks-viewport:hover .eam-marks-list,
-[data-plaques='frise'] .eam-marks-viewport:focus-within .eam-marks-list { animation-play-state: paused; }
 @media (min-width: 768px) {
-  .eam-marks-field { margin-top: 4rem; padding-inline: 3rem; --mark-h: 3.1rem; }
-  [data-plaques='frise'] .eam-marks-field { --mark-h: 3.5rem; }
+  .eam-marks-field { margin-top: 4rem; padding-inline: 3rem; }
 }
 @media (min-width: 1280px) {
-  .eam-marks-field { --mark-h: 3.4rem; }
+  .eam-marks-field { --mark-h: 3.3rem; }
+  .eam-marks-list > li { flex-basis: 10%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-plaques='frise'] .eam-marks-list { animation-duration: 210s !important; }
   .eam-mark { transition: none; }
 }
 

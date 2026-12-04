@@ -56,7 +56,6 @@ export const en = {
     eyebrow: 'Trusted by',
     title: 'Brands that chose us.',
     legend: 'Each mark opens its case study',
-    skins: { cartes: 'Cards', armorial: 'Armorial', frise: 'Frieze' },
   },
   proofs: {
     aria: 'Verifiable proof',

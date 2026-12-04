@@ -12,7 +12,7 @@
  *   node scripts/verify-site.mjs http://localhost:3030 world home # chosen ones
  *   node scripts/verify-site.mjs http://localhost:3030 walk:/fr/services
  *
- * Suites: prices · offers · pages · world · home · slow — and walk:<path>,
+ * Suites: prices · offers · marks · pages · world · home · slow — and walk:<path>,
  * which walks ANY page screen by screen, desktop then phone, one capture per
  * screen (never part of « every suite »: it is asked for by name).
  *
@@ -369,6 +369,102 @@ async function slow() {
   }
 }
 
+// ── SUITE: marks (the armorial of client marks on the home page) ────────────
+async function marks() {
+  const state = (page) =>
+    page.evaluate(() => {
+      const els = [...document.querySelectorAll('.eam-mark')]
+      const shown = els.filter((m) => m.offsetParent)
+      const lit = shown.map((m) => Number(getComputedStyle(m).getPropertyValue('--lit')))
+      const rows = [...new Set(shown.map((m) => Math.round(m.parentElement.getBoundingClientRect().top)))]
+      return {
+        marks: shown.length,
+        rows: rows.length,
+        lit: lit.filter((v) => v > 0.6).length,
+        maxLit: Math.max(...lit),
+        legend: [...document.querySelectorAll('.eam-marks-legend > span')].map((s) => s.textContent),
+        gold: getComputedStyle(document.querySelector('.eam-marks-field')).getPropertyValue('--c-gold').trim(),
+        oldSkins: document.querySelectorAll('.eam-cards, .eam-marks-switch, [data-plaques]').length,
+      }
+    })
+  // Bring the roll to the middle of the screen with real wheel events (desktop)
+  // or native scroll (phone).
+  const centre = async (page, mode, at = 0.5) => {
+    const vh = page.viewportSize().height
+    for (let i = 0; i < 90; i++) {
+      const b = await page.locator('.eam-marks-viewport').boundingBox()
+      if (!b) break
+      const off = b.y + b.height / 2 - vh * at
+      if (Math.abs(off) < 30) break
+      if (mode === 'd') await page.mouse.wheel(0, Math.max(-420, Math.min(420, off)))
+      else await page.evaluate((dy) => window.scrollBy(0, dy), off)
+      await page.waitForTimeout(mode === 'd' ? 120 : 500)
+    }
+    await page.waitForTimeout(1500)
+  }
+
+  for (const mode of ['d', 'm']) {
+    const { ctx, page, errors } = await open(mode, '/fr')
+    await centre(page, mode)
+    const rest = await state(page)
+    await shot(page, `marks-${mode}-1`)
+    log(rest.marks === 20, `[${mode}] the roll shows its twenty marks`, String(rest.marks))
+    log(rest.rows === (mode === 'd' ? 2 : 5), `[${mode}] the roll stands in full rows`, `${rest.rows} rows`)
+    log(rest.oldSkins === 0, `[${mode}] no plaque, no switcher left`, String(rest.oldSkins))
+    log(rest.gold === '#c9a96e', `[${mode}] the roll keeps its gold`, rest.gold)
+    if (mode === 'm') {
+      // The light reads the roll with the scroll: some marks are lit, one is named.
+      log(rest.lit > 0 && rest.legend[1] !== '', '[m] the scroll light polishes and names a mark', JSON.stringify(rest))
+      await page.evaluate(() => window.scrollBy(0, 170))
+      await page.waitForTimeout(1400)
+      const later = await state(page)
+      await shot(page, 'marks-m-2')
+      log(later.legend[0] !== rest.legend[0], '[m] the light moves on as the page scrolls', `${rest.legend[0]} → ${later.legend[0]}`)
+    } else {
+      // The pointer is the light.
+      const mark = page.locator('.eam-mark').nth(13)
+      const name = await mark.getAttribute('aria-label')
+      const b = await mark.boundingBox()
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 })
+      await page.waitForTimeout(1500)
+      const under = await state(page)
+      await shot(page, 'marks-d-pointer')
+      log(under.legend[0] === name && under.maxLit > 0.9, '[d] the pointer polishes and names the mark under it', JSON.stringify(under.legend))
+      await page.mouse.move(5, 5)
+      // The keyboard is a light too: the focused mark is polished and named.
+      await page.locator('.eam-mark').nth(3).focus()
+      await page.keyboard.press('Tab')
+      await page.waitForTimeout(1400)
+      const focusedName = await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))
+      const onFocus = await state(page)
+      await shot(page, 'marks-d-keyboard')
+      log(!!focusedName && onFocus.legend[0] === focusedName, '[d] the keyboard focus names its mark', `${focusedName} / ${onFocus.legend[0]}`)
+      const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle)
+      log(outline !== 'none', '[d] the focused mark shows a focus ring', outline)
+    }
+    log((await overflow(page)) <= 0, `[${mode}] no horizontal overflow at the roll`, String(await overflow(page)))
+    log(errors.length === 0, `[${mode}] console clean at the roll`, errors.join(' | '))
+    await ctx.close()
+  }
+
+  // Reduced motion: nothing travels, the marks rest; hover still names.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR', reducedMotion: 'reduce' })
+  await ctx.addInitScript(() => sessionStorage.setItem('eam:intro-shown', '1'))
+  const page = await ctx.newPage()
+  await page.goto(ORIGIN + '/fr', { waitUntil: 'networkidle', timeout: 60000 })
+  await page.waitForTimeout(1200)
+  await centre(page, 'd')
+  const calm = await state(page)
+  log(calm.lit === 0 && calm.legend[1] === '', '[reduced motion] the roll is at rest', JSON.stringify(calm))
+  const b = await page.locator('.eam-mark').nth(6).boundingBox()
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 })
+  await page.waitForTimeout(900)
+  const hovered = await state(page)
+  await shot(page, 'marks-reduced-hover')
+  log(hovered.legend[1] !== '' && hovered.lit === 1, '[reduced motion] hover polishes and names one mark', JSON.stringify(hovered.legend))
+  await ctx.close()
+}
+
 // ── walk:<path> — any page, screen by screen, both viewports ────────────────
 async function walk(url) {
   const name = 'walk' + url.replace(/[^a-z0-9]+/gi, '-').replace(/-$/, '')
@@ -405,7 +501,7 @@ async function walk(url) {
   }
 }
 
-const all = { prices, offers, pages, world, home, slow }
+const all = { prices, offers, marks, pages, world, home, slow }
 for (const s of SUITES.length ? SUITES : Object.keys(all)) {
   console.log(`\n===== ${s} =====`)
   try {
