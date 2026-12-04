@@ -488,6 +488,20 @@
   margin-top: 3rem;
   padding-inline: 1.5rem;
   --mark-h: 2.5rem;
+  /* Gold is this field's own metal: the chapter palettes morph the page
+     around it, but the marks stay gold until they leave the screen — the
+     custom properties below would otherwise snap to steel the moment the
+     next chapter takes the viewport, with the marks still in view. */
+  --c-gold: #c9a96e;
+  --c-gold-dim: #8c6f3e;
+  --c-gold-bright: #f3dca6;
+  --foil-a: #8c6f3e;
+  --foil-b: #f3dca6;
+  --foil-c: #c9a96e;
+  --c-line: rgb(201 169 110 / 0.16);
+  --c-line-strong: rgb(201 169 110 / 0.42);
+  --c-faint: #7b869c;
+  --c-muted: #8892a4;
 }
 .eam-marks-list {
   display: flex;
