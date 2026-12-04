@@ -9,9 +9,9 @@
 #
 # 2026-12-04: the repository moved to github.com/EddyEtame/eam and the project
 # to the Vercel team etameeddy01-1772 (the former team was blocked for fair
-# use on 2026-11-23). Until the VERCEL_TOKEN secret exists on this repository
-# the deploy job is SKIPPED, not failed: deploy from the PC with
-# `npm run deploy:aplus`.
+# use on 2026-11-23). While the VERCEL_TOKEN secret is missing from this
+# repository the deploy job is SKIPPED, not failed. Builds belong here, on
+# GitHub's Linux runners: a local Linux build (Docker) starves the laptop.
 #
 # One-time setup: repo Settings → Secrets and variables → Actions →
 # New repository secret: VERCEL_TOKEN (create at vercel.com/account/tokens,
@@ -31,6 +31,13 @@ env:
   VERCEL_ORG_ID: team_OmmHUkVrifzIh8m77I6ke0HZ
   VERCEL_PROJECT_ID: prj_1mAsqBFhopnEA2zDiNSah7u7yqlb
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+  # Where production answers. eam-agency.vercel.app stays assigned to the
+  # blocked project until that team is unblocked (about 2026-12-19); until then
+  # the interim address is public AND canonical: the Vercel project carries
+  # NEXT_PUBLIC_SITE_URL with the same value, so the build bakes it in. The day
+  # the old name is released: attach it to this project, remove that variable,
+  # set SITE_ORIGIN back, redirect the interim address to it, redeploy.
+  SITE_ORIGIN: https://eam-agency-two.vercel.app
 
 jobs:
   # No deploy key, no deploy — and no red cross either.
@@ -47,7 +54,7 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::VERCEL_TOKEN is not set on this repository — deploy skipped. Deploy from the PC (npm run deploy:aplus) or add the secret."
+            echo "::notice::VERCEL_TOKEN is not set on this repository — deploy skipped. Add the secret (Settings → Secrets and variables → Actions)."
           fi
 
   deploy:
@@ -71,6 +78,6 @@ jobs:
       - name: Verify hardened CSP is live
         run: |
           sleep 15
-          CSP=$(curl -s -D - -o /dev/null https://eam-agency.vercel.app/fr | grep -i content-security-policy | head -1)
+          CSP=$(curl -s -D - -o /dev/null "$SITE_ORIGIN/fr" | grep -i content-security-policy | head -1)
           echo "$CSP" | grep -q "sha256-" || { echo "FAIL: production CSP is not hash-locked"; exit 1; }
           echo "$CSP" | grep -q "script-src 'self' 'sha256" && echo "OK: hash-locked CSP live"
