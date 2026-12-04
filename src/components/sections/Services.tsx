@@ -4,14 +4,17 @@ import { localizedPath } from '@/lib/seo'
 import type { Locale } from '@/i18n/config'
 import type { Dictionary } from '@/i18n/dictionaries'
 
-/** Card index → destination. Four map to the commercial landing pages; the
- *  two without a dedicated page prefill the contact form instead (conversion
- *  audit 2026-07-16: no card may be a dead end). */
+/** Card index → destination. These six are CRAFTS (what the workshop can
+ *  forge), not the offers — the offers are the list of four in
+ *  src/lib/services-pages.ts. Four crafts map to an offer's landing page;
+ *  identity lands on the Signature option of the showcase site (ruling
+ *  2026-12-04); business applications are quoted outside the four and prefill
+ *  the contact form (conversion audit 2026-07-16: no card may be a dead end). */
 const TARGETS = [
   'services/site-vitrine',
   'contact?sujet=application',
   'services/seo-geo',
-  'contact?sujet=identite',
+  'services/site-vitrine#signature',
   'services/e-commerce',
   'services/refonte',
 ]
@@ -29,8 +32,8 @@ export function Services({ locale, dict }: { locale: Locale; dict: Dictionary })
 
         <ul className="mt-16 grid gap-px overflow-hidden rounded-lg border border-line bg-line md:grid-cols-2 lg:grid-cols-3">
           {services.items.map((item, i) => {
-            const [path, query] = TARGETS[i].split('?')
-            const href = `${localizedPath(locale, path)}${query ? `?${query}` : ''}`
+            const [path, tail = ''] = TARGETS[i].split(/(?=[?#])/)
+            const href = `${localizedPath(locale, path)}${tail}`
             return (
               <li key={item.title} className="bg-surface">
                 <Reveal delay={(i % 3) * 80} className="h-full">

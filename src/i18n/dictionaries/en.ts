@@ -165,7 +165,7 @@ export const en = {
       {
         q: 'What services does EAM offer?',
         home: true,
-        a: 'EAM builds showcase and editorial websites, business applications (dashboards, SaaS, PWAs), e-commerce, visual identity and branding, plus SEO and GEO.',
+        a: 'EAM has four offers: the bespoke showcase website — with Signature (visual identity and immersive experience) as an option —, e-commerce stores, monthly SEO & GEO support, and the rebuild of an existing site. Business applications (dashboards, SaaS, PWAs) are quoted separately, outside those four offers.',
       },
       {
         q: 'Is EAM a web agency in Toulouse?',
@@ -188,7 +188,7 @@ export const en = {
       {
         q: 'How much does a website with EAM cost?',
         home: true,
-        a: 'Every site is priced to measure: the cost depends on scope — number of pages, features, content to create. Tell us about your project and you get a precise, free quote within 24–48 hours, with no commitment, straight from the engineers who will build it. Monthly SEO & GEO support starts at €300 (excl. VAT).',
+        a: 'Every site is priced to measure: the cost depends on scope — number of pages, features, content to create. Tell us about your project and you get a precise, free quote within 24–48 hours, with no commitment, straight from the engineers who will build it. Monthly SEO & GEO support starts at €650 (excl. VAT).',
       },
       {
         q: 'How long does it take to get a quote?',
@@ -623,6 +623,11 @@ export const en = {
         'You approve, we build — you talk to the engineers from start to finish.',
       ],
     },
+    /** Hub card → the offer's own page. */
+    offerCta: 'See the offer',
+    /** The option block of an offer page: how it is priced, and its ask. */
+    optionQuote: 'Priced in the same quote as your site — free, within 24 to 48 hours.',
+    optionCta: 'Talk about the option',
     proofsCta: 'View the case study',
     receiptsCta: 'See our published measurements — hits and misses',
     faqTitle: 'Frequently asked',
@@ -674,53 +679,13 @@ export const en = {
       'Every project has its scope, every business its budget. Pick what fits and tell us about yours: you get a precise, free proposal within 24 to 48 hours, with no commitment.',
     from: 'from',
     cta: 'Talk about my project',
+    /** Marks an option that lives inside an offer (Signature, in the showcase site). */
+    option: 'Optional',
     offer: {
       label: 'Free',
       text: 'Optional maintenance, at €50 a month: if you take it, the first two months are free.',
     },
     note: 'Business application, SaaS or anything off the map: let’s talk — that quote is free too.',
-    bands: [
-      {
-        sujet: 'site-vitrine',
-        name: 'Bespoke showcase site',
-        price: null as string | null,
-        includes: [
-          'Bespoke design — never a template',
-          'Technical SEO + structured data',
-          'Careful performance and accessibility',
-        ],
-      },
-      {
-        sujet: 'identite',
-        name: 'Immersive site & identity',
-        price: null as string | null,
-        includes: [
-          'Full art direction',
-          'Motion, real-time 3D when the project deserves it',
-          'Identity carried from logo to pixel',
-        ],
-      },
-      {
-        sujet: 'e-commerce',
-        name: 'E-commerce',
-        price: null as string | null,
-        includes: [
-          'Frictionless checkout funnel',
-          'Stripe or your existing payment stack',
-          'Catalogue sync where needed',
-        ],
-      },
-      {
-        sujet: 'seo-geo',
-        name: 'Monthly SEO & GEO',
-        price: '€300 / mo' as string | null,
-        includes: [
-          'Continuous optimisation — Google and AI engines',
-          'Structured data and llms.txt maintained',
-          'Monthly report',
-        ],
-      },
-    ],
   },
   notFound: {
     title: 'Page not found',

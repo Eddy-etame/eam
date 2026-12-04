@@ -1,21 +1,52 @@
 import type { Locale } from '@/i18n/config'
 
 /**
- * The four commercial landing pages — the lead engine. Every line is
- * OUTCOME-LED (the client’s gain, not our identity) and truth-audited:
- * deliverables are what we actually ship, proofs are real case slugs with
- * captures; the only public figure (SEO & GEO) mirrors dict.pricing. The `sujet` key prefills the contact
- * form. (Conversion audit 2026-07-16: these pages are the missing funnel.)
+ * THE OFFERS — one list of four, the only one on the site (Eddy's ruling,
+ * 2026-12-04: « one list of four offers everywhere »). Every surface that
+ * names an offer projects THIS array: the services hub, the four landing
+ * pages, the doors of the contact page, the structured data, the markdown
+ * twins. Nothing else may declare an offer, its price or what it contains.
+ *
+ * Every line is OUTCOME-LED (the client’s gain, not our identity) and
+ * truth-audited: deliverables are what we actually ship, proofs are real case
+ * slugs with captures. The `sujet` key prefills the contact form.
+ * (Conversion audit 2026-07-16: these pages are the funnel.)
+ *
+ * Prices: none for a website (ruling 2026-10-03 — the quote is free and
+ * fitted); the monthly SEO & GEO retainer is the one public figure, from
+ * 650 € excl. VAT since 2026-12-04 (it was 300 €). Never write a figure here
+ * that Eddy has not stated.
+ *
+ * « Immersif & identité » is no longer an offer of its own: it is the
+ * SIGNATURE option of the showcase site (same ruling) — see `option`.
  */
 
 type L = Record<Locale, string>
 
+export interface ServiceOption {
+  /** ?sujet= key that prefills the form with the offer AND its option. */
+  sujet: string
+  /** In-page anchor on the offer's landing page. */
+  anchor: string
+  name: L
+  /** What the option is, in plain words — shown wherever its name is. */
+  sub: L
+  lead: L
+  parts: { title: L; text: L }[]
+}
+
 export interface ServicePage {
   slug: string
   sujet: string
-  /** Index into dict.pricing.bands — its price (when one is public) shows on the page. */
-  bandIndex: number
   name: L
+  /** The public figure, when the offer has one (see the note on prices above). */
+  price: L | null
+  /** The bare number behind `price`, for structured data. */
+  priceEur?: number
+  /** Three lines: what the offer contains, said the same way on every card. */
+  includes: L[]
+  /** An option that lives inside the offer. */
+  option?: ServiceOption
   /** Outcome-led H1 — what the CLIENT gets. */
   h1: L
   lead: L
@@ -30,8 +61,46 @@ export const servicePages: ServicePage[] = [
   {
     slug: 'site-vitrine',
     sujet: 'site-vitrine',
-    bandIndex: 0,
     name: { fr: 'Site vitrine sur-mesure', en: 'Bespoke showcase website' },
+    price: null,
+    includes: [
+      { fr: 'Design sur-mesure — jamais de template', en: 'Bespoke design — never a template' },
+      { fr: 'SEO technique + données structurées', en: 'Technical SEO + structured data' },
+      { fr: 'Performance et accessibilité soignées', en: 'Careful performance and accessibility' },
+    ],
+    option: {
+      sujet: 'signature',
+      anchor: 'signature',
+      name: { fr: 'Signature', en: 'Signature' },
+      sub: { fr: 'identité visuelle & expérience immersive', en: 'visual identity & immersive experience' },
+      lead: {
+        fr: "La vitrine sur-mesure part de votre marque telle qu’elle existe : votre logo, vos couleurs. Avec Signature, nous dessinons aussi la marque — puis nous la mettons en mouvement.",
+        en: 'The bespoke showcase site starts from your brand as it stands: your logo, your colours. With Signature we draw the brand as well — then set it in motion.',
+      },
+      parts: [
+        {
+          title: { fr: 'Direction artistique complète', en: 'Full art direction' },
+          text: {
+            fr: 'Un parti pris visuel tenu sur chaque page : typographie, couleur, rythme, image.',
+            en: 'One visual stance held on every page: type, colour, rhythm, imagery.',
+          },
+        },
+        {
+          title: { fr: 'Identité, du logo au pixel', en: 'Identity, from logo to pixel' },
+          text: {
+            fr: 'Logo, système visuel et règles d’usage, cohérents du premier écran au dernier.',
+            en: 'Logo, visual system and usage rules, consistent from the first screen to the last.',
+          },
+        },
+        {
+          title: { fr: 'Motion et 3D temps réel', en: 'Motion and real-time 3D' },
+          text: {
+            fr: 'Transitions, défilement mis en scène, 3D dans le navigateur — si le projet le mérite, jamais pour décorer.',
+            en: 'Transitions, staged scrolling, 3D in the browser — when the project deserves it, never as decoration.',
+          },
+        },
+      ],
+    },
     h1: {
       fr: 'Un site qui transforme les visites en clients.',
       en: 'A website that turns visits into customers.',
@@ -44,8 +113,8 @@ export const servicePages: ServicePage[] = [
       {
         title: { fr: 'Design sur-mesure', en: 'Bespoke design' },
         text: {
-          fr: 'Jamais de template — une identité dessinée pour votre marque, du logo au pixel.',
-          en: 'Never a template — an identity drawn for your brand, from logo to pixel.',
+          fr: 'Jamais de template — chaque page est dessinée pour votre marque, à partir de votre logo et de vos couleurs.',
+          en: 'Never a template — every page is drawn for your brand, from your logo and your colours.',
         },
       },
       {
@@ -81,6 +150,13 @@ export const servicePages: ServicePage[] = [
         },
       },
       {
+        q: { fr: 'Qu’est-ce que l’option Signature ?', en: 'What is the Signature option?' },
+        a: {
+          fr: 'Signature est l’option du site vitrine sur-mesure qui ajoute l’identité visuelle et l’expérience immersive : direction artistique complète, identité déclinée du logo au pixel, motion et 3D temps réel si le projet le mérite. Elle se chiffre dans le même devis que le site.',
+          en: 'Signature is the option of the bespoke showcase site that adds visual identity and an immersive experience: full art direction, identity carried from logo to pixel, motion and real-time 3D when the project deserves it. It is priced in the same quote as the site.',
+        },
+      },
+      {
         q: { fr: 'Combien de temps pour livrer ?', en: 'How long does delivery take?' },
         a: {
           fr: "Le délai dépend du périmètre — il est fixé dans le devis et tenu. Vous parlez directement aux trois ingénieurs qui construisent votre site.",
@@ -99,8 +175,13 @@ export const servicePages: ServicePage[] = [
   {
     slug: 'e-commerce',
     sujet: 'e-commerce',
-    bandIndex: 2,
     name: { fr: 'E-commerce', en: 'E-commerce' },
+    price: null,
+    includes: [
+      { fr: 'Tunnel de commande sans friction', en: 'Frictionless checkout funnel' },
+      { fr: 'Paiement Stripe ou solution existante', en: 'Stripe or your existing payment stack' },
+      { fr: 'Synchronisation catalogue possible', en: 'Catalogue sync where needed' },
+    ],
     h1: {
       fr: 'Une boutique qui vend pendant que vous travaillez.',
       en: 'A store that sells while you work.',
@@ -171,8 +252,14 @@ export const servicePages: ServicePage[] = [
   {
     slug: 'seo-geo',
     sujet: 'seo-geo',
-    bandIndex: 3,
     name: { fr: 'SEO & GEO', en: 'SEO & GEO' },
+    price: { fr: '650 € / mois', en: '€650 / mo' },
+    priceEur: 650,
+    includes: [
+      { fr: 'Optimisation continue — Google et moteurs IA', en: 'Continuous optimisation — Google and AI engines' },
+      { fr: 'Données structurées et llms.txt entretenus', en: 'Structured data and llms.txt maintained' },
+      { fr: 'Rapport mensuel', en: 'Monthly report' },
+    ],
     h1: {
       fr: 'Être trouvé sur Google — et cité par les IA.',
       en: 'Be found on Google — and cited by AI.',
@@ -224,8 +311,8 @@ export const servicePages: ServicePage[] = [
       {
         q: { fr: 'Combien ça coûte ?', en: 'How much does it cost?' },
         a: {
-          fr: "L’accompagnement mensuel démarre à 300 € HT par mois. L’audit initial de votre site est gratuit.",
-          en: 'Monthly support starts at €300 excl. VAT per month. The initial audit of your site is free.',
+          fr: "L’accompagnement mensuel démarre à 650 € HT par mois. L’audit initial de votre site est gratuit.",
+          en: 'Monthly support starts at €650 excl. VAT per month. The initial audit of your site is free.',
         },
       },
       {
@@ -240,8 +327,13 @@ export const servicePages: ServicePage[] = [
   {
     slug: 'refonte',
     sujet: 'refonte',
-    bandIndex: 0,
     name: { fr: 'Refonte & performance', en: 'Rebuild & performance' },
+    price: null,
+    includes: [
+      { fr: 'Audit complet offert avant la première ligne', en: 'Full audit, free, before the first line' },
+      { fr: 'Contenus, positions Google et liens préservés', en: 'Content, Google rankings and links preserved' },
+      { fr: 'Vitesse, accessibilité, sécurité : mesurées', en: 'Speed, accessibility, security: measured' },
+    ],
     h1: {
       fr: 'Votre site existant, forgé à neuf.',
       en: 'Your existing site, forged anew.',

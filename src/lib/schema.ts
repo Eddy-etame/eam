@@ -3,6 +3,7 @@ import { absoluteUrl, localizedPath } from '@/lib/seo'
 import { team } from '@/lib/team'
 import type { Locale } from '@/i18n/config'
 import { visitUrl, type Project } from '@/lib/projects'
+import { servicePages, type ServicePage } from '@/lib/services-pages'
 
 /** Stable @id anchors so nodes can reference each other across the graph. */
 const ORG_ID = `${siteConfig.url}/#organization`
@@ -70,25 +71,92 @@ export function organizationSchema(locale: Locale, description: string): Json {
       'Branding',
       'E-commerce',
       'Progressive Web Apps',
+      'Business applications',
     ],
     areaServed: siteConfig.location.areaServed[locale].map((name) => ({ '@type': 'Place', name })),
     ...(links.length ? { sameAs: links } : {}),
   }
 }
 
-/** Service catalogue — a machine-readable list of exactly what the agency offers. */
-export function serviceSchema(items: { title: string; description: string }[], locale: Locale = 'fr'): Json {
+/**
+ * One offer as a Service node — from the single list in services-pages.ts.
+ * The public figure (the SEO & GEO retainer) is machine-readable; an offer
+ * without one points at the free quote. The option that lives inside an
+ * offer (Signature, in the showcase site) is its own small catalogue.
+ */
+function serviceNode(locale: Locale, page: ServicePage): Json {
+  const url = absoluteUrl(localizedPath(locale, `services/${page.slug}`))
+  const quoteUrl = `${absoluteUrl(localizedPath(locale, 'contact'))}?sujet=${page.sujet}`
+  return {
+    '@type': 'Service',
+    '@id': `${url}#service`,
+    name: page.name[locale],
+    description: page.lead[locale],
+    serviceType: page.name[locale],
+    url,
+    provider: { '@id': ORG_ID },
+    areaServed: siteConfig.location.areaServed[locale].map((name) => ({ '@type': 'Place', name })),
+    offers: {
+      '@type': 'Offer',
+      url: quoteUrl,
+      ...(page.priceEur
+        ? {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              // "from": the figure is the floor of the monthly retainer.
+              price: page.priceEur,
+              minPrice: page.priceEur,
+              priceCurrency: 'EUR',
+              unitCode: 'MON',
+              unitText: locale === 'fr' ? 'mois' : 'month',
+              valueAddedTaxIncluded: false,
+            },
+          }
+        : {}),
+    },
+    ...(page.option
+      ? {
+          hasOfferCatalog: {
+            '@type': 'OfferCatalog',
+            name: locale === 'fr' ? 'Options' : 'Options',
+            itemListElement: [
+              {
+                '@type': 'Offer',
+                url: `${absoluteUrl(localizedPath(locale, 'contact'))}?sujet=${page.option.sujet}`,
+                itemOffered: {
+                  '@type': 'Service',
+                  '@id': `${url}#${page.option.anchor}`,
+                  name: `${page.option.name[locale]} — ${page.option.sub[locale]}`,
+                  description: page.option.lead[locale],
+                  url: `${url}#${page.option.anchor}`,
+                  provider: { '@id': ORG_ID },
+                },
+              },
+            ],
+          },
+        }
+      : {}),
+  }
+}
+
+/** The landing page of one offer. */
+export function serviceOfferSchema(locale: Locale, page: ServicePage): Json {
+  return { '@context': 'https://schema.org', ...serviceNode(locale, page) }
+}
+
+/** The catalogue — exactly the four offers, in the order every page shows them. */
+export function offersSchema(locale: Locale): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'OfferCatalog',
+    '@id': `${siteConfig.url}/#offers`,
     name: siteConfig.name,
-    itemListElement: items.map((s) => ({
-      '@type': 'Service',
-      name: s.title,
-      description: s.description,
-      serviceType: s.title,
-      provider: { '@id': ORG_ID },
-      areaServed: siteConfig.location.areaServed[locale].map((name) => ({ '@type': 'Place', name })),
+    url: absoluteUrl(localizedPath(locale, 'services')),
+    numberOfItems: servicePages.length,
+    itemListElement: servicePages.map((page, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: serviceNode(locale, page),
     })),
   }
 }

@@ -94,7 +94,12 @@ async function prices() {
     const hit = text.match(pricey)
     log(!hit, `no website price on ${url}`, hit ? hit[0] : '')
     if (url.includes('seo-geo') || url.endsWith('/services') || url.endsWith('/contact'))
-      log(/300[\s\u00A0]?€|€300/.test(text), `SEO & GEO keeps 300 on ${url}`)
+      log(/650[\s\u00A0]?€|€650/.test(text), `SEO & GEO shows 650 on ${url}`)
+    // Raised on 2026-12-04 (Eddy): the former figure may not survive anywhere.
+    log(!/300[\s\u00A0]?€|€300/.test(text), `the former 300 figure is gone from ${url}`)
+    // One list of four offers: the retired fifth name may not come back.
+    // (outerHTML writes an ampersand as &amp;)
+    log(!/immersif &(?:amp;)? identité|Immersive site &(?:amp;)? identity/i.test(text), `no « immersif & identité » offer on ${url}`)
     log(errors.length === 0, `console clean ${url}`, errors.join(' | '))
     await ctx.close()
   }
@@ -113,8 +118,17 @@ async function prices() {
 // ── SUITE: offers (bands → contact prefill) ──────────────────────────────────
 async function offers() {
   for (const mode of ['d', 'm']) {
-    // From the services hub: a band is an ordinary navigation to ?sujet=…#devis
+    // From the services hub: the quote link of an offer card is an ordinary
+    // navigation to ?sujet=…#devis — and the hub names each offer exactly once.
     let { ctx, page, errors } = await open(mode, '/fr/services')
+    const named = await page.evaluate(() => {
+      const text = document.querySelector('main')?.innerText ?? ''
+      return ['Site vitrine sur-mesure', 'E-commerce', 'SEO & GEO', 'Refonte & performance'].map(
+        (name) => text.split(name).length - 1,
+      )
+    })
+    log(named.every((n) => n === 1), `[${mode}] hub names each of the four offers once`, JSON.stringify(named))
+    log((await page.locator('main a[href*="/services/site-vitrine#signature"]').count()) === 1, `[${mode}] hub shows the Signature option once`)
     const band = page.locator('a[data-sujet="e-commerce"]').first()
     await band.scrollIntoViewIfNeeded()
     await page.waitForTimeout(900)

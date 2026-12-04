@@ -169,7 +169,7 @@ export const fr = {
       {
         q: 'Quels services propose EAM ?',
         home: true,
-        a: "EAM réalise des sites vitrines et éditoriaux, des applications métier (dashboards, SaaS, PWA), du e-commerce, l’identité visuelle et le branding, ainsi que le référencement SEO et GEO.",
+        a: "EAM propose quatre offres : le site vitrine sur-mesure — avec, en option, Signature (identité visuelle et expérience immersive) —, la boutique e-commerce, l’accompagnement SEO & GEO mensuel et la refonte d’un site existant. Les applications métier (dashboards, SaaS, PWA) se chiffrent sur devis, en dehors de ces quatre offres.",
       },
       {
         q: 'EAM est-elle une agence web à Toulouse ?',
@@ -192,7 +192,7 @@ export const fr = {
       {
         q: 'Combien coûte un site web avec EAM ?',
         home: true,
-        a: "Chaque site est chiffré sur-mesure : le prix dépend du périmètre — nombre de pages, fonctionnalités, contenus à créer. Décrivez-nous votre projet : vous recevez un devis précis et gratuit sous 24 à 48 heures, sans engagement, et vous parlez directement aux ingénieurs qui le construiront. L’accompagnement SEO & GEO démarre à 300 € HT par mois.",
+        a: "Chaque site est chiffré sur-mesure : le prix dépend du périmètre — nombre de pages, fonctionnalités, contenus à créer. Décrivez-nous votre projet : vous recevez un devis précis et gratuit sous 24 à 48 heures, sans engagement, et vous parlez directement aux ingénieurs qui le construiront. L’accompagnement SEO & GEO démarre à 650 € HT par mois.",
       },
       {
         q: 'Quels sont les délais pour obtenir un devis ?',
@@ -627,6 +627,11 @@ export const fr = {
         'Vous validez, nous construisons — vous parlez aux ingénieurs du début à la fin.',
       ],
     },
+    /** Hub card → the offer's own page. */
+    offerCta: 'Voir l’offre',
+    /** The option block of an offer page: how it is priced, and its ask. */
+    optionQuote: 'Chiffrée dans le même devis que votre site — gratuit, sous 24 à 48 heures.',
+    optionCta: 'Parler de l’option',
     proofsCta: 'Voir l’étude de cas',
     receiptsCta: 'Voir nos mesures publiées — réussites et absences',
     faqTitle: 'Questions fréquentes',
@@ -671,9 +676,10 @@ export const fr = {
       "Première mesure en cours — les résultats apparaîtront ici, réussites comme absences. C’est le principe.",
     cta: 'Faire mesurer votre visibilité',
   },
-  // Eddy's ruling 2026-10-03: website prices leave the site — the visitor is
-  // led to the conversation instead (each band opens the contact form with its
-  // subject). Only the monthly SEO & GEO retainer keeps a public figure.
+  // The words around the offers. The offers themselves — names, contents, the
+  // one public price, the Signature option — live in src/lib/services-pages.ts,
+  // the only list on the site (Eddy's ruling 2026-12-04). Ruling 2026-10-03
+  // still holds: no website price here, the visitor is led to the conversation.
   pricing: {
     eyebrow: 'Votre devis',
     title: 'Un devis à la mesure de votre projet.',
@@ -681,53 +687,13 @@ export const fr = {
       "Chaque projet a son périmètre, chaque entreprise son budget. Choisissez ce qui vous ressemble et décrivez-nous le vôtre : vous recevez une proposition précise et gratuite sous 24 à 48 heures, sans engagement.",
     from: 'à partir de',
     cta: 'Parler de mon projet',
+    /** Marks an option that lives inside an offer (Signature, in the showcase site). */
+    option: 'En option',
     offer: {
       label: 'Offert',
       text: "Maintenance optionnelle, à 50 € par mois : si vous la choisissez, les deux premiers mois sont offerts.",
     },
     note: 'Application métier, SaaS ou projet hors cadre : parlons-en, le devis est gratuit lui aussi.',
-    bands: [
-      {
-        sujet: 'site-vitrine',
-        name: 'Site vitrine sur-mesure',
-        price: null as string | null,
-        includes: [
-          'Design sur-mesure — jamais de template',
-          'SEO technique + données structurées',
-          'Performance et accessibilité soignées',
-        ],
-      },
-      {
-        sujet: 'identite',
-        name: 'Site immersif & identité',
-        price: null as string | null,
-        includes: [
-          'Direction artistique complète',
-          'Motion, 3D temps réel si le projet le mérite',
-          "Identité déclinée du logo au pixel",
-        ],
-      },
-      {
-        sujet: 'e-commerce',
-        name: 'E-commerce',
-        price: null as string | null,
-        includes: [
-          'Tunnel de commande sans friction',
-          'Paiement Stripe ou solution existante',
-          'Synchronisation catalogue possible',
-        ],
-      },
-      {
-        sujet: 'seo-geo',
-        name: 'SEO & GEO mensuel',
-        price: '300 € / mois' as string | null,
-        includes: [
-          'Optimisation continue — Google et moteurs IA',
-          'Données structurées et llms.txt entretenus',
-          'Rapport mensuel',
-        ],
-      },
-    ],
   },
   notFound: {
     title: 'Page introuvable',

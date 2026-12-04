@@ -7,7 +7,12 @@ import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { buildMetadata, absoluteUrl, localizedPath } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { breadcrumbSchema, faqSchema, organizationSchema } from "@/lib/schema";
+import {
+  breadcrumbSchema,
+  faqSchema,
+  organizationSchema,
+  serviceOfferSchema,
+} from "@/lib/schema";
 import { servicePages, getServicePage } from "@/lib/services-pages";
 import { getProject } from "@/lib/projects";
 import { testimonialFor } from "@/lib/testimonials";
@@ -35,10 +40,9 @@ export async function generateMetadata({
   const page = getServicePage(service);
   if (!page) return {};
   const dict = getDictionary(locale);
-  const floor = dict.pricing.bands[page.bandIndex].price;
   // Intent-led SERP title: service + what a searching owner scans for — the
   // public figure where one exists (SEO & GEO), the free quote everywhere else.
-  const title = `${page.name[locale]} — ${floor ?? dict.servicesPage.metaQuote}`;
+  const title = `${page.name[locale]} — ${page.price?.[locale] ?? dict.servicesPage.metaQuote}`;
   return buildMetadata({
     locale,
     title,
@@ -63,7 +67,8 @@ export default async function ServicePage({
   if (!page) notFound();
   const dict = getDictionary(locale);
   const sp = dict.servicesPage;
-  const band = dict.pricing.bands[page.bandIndex];
+  const price = page.price?.[locale];
+  const option = page.option;
   const proofs = page.proofSlugs
     .map((slug) => getProject(slug))
     .filter((p) => p !== undefined);
@@ -79,6 +84,7 @@ export default async function ServicePage({
       <JsonLd
         data={[
           organizationSchema(locale, page.lead[locale]),
+          serviceOfferSchema(locale, page),
           faqSchema(page.faq.map((f) => ({ q: f.q[locale], a: f.a[locale] }))),
           breadcrumbSchema([
             { name: dict.nav.home, url: absoluteUrl(localizedPath(locale)) },
@@ -178,11 +184,11 @@ export default async function ServicePage({
               SEO & GEO retainer); otherwise the path to the quote, step by
               step: the price is settled in the conversation, not on the page. */}
           <Reveal dir="right">
-            {band.price ? (
+            {price ? (
               <div className="rounded-lg border border-line bg-deep p-8">
                 <p className="text-mono-label text-faint">{sp.floorLabel}</p>
-                <p className="foil mt-2 whitespace-nowrap font-display text-4xl leading-none">
-                  {band.price}
+                <p className="foil mt-2 w-fit whitespace-nowrap font-display text-4xl leading-none">
+                  {price}
                 </p>
                 <p className="text-mono-label mt-3 text-faint">
                   {sp.floorNote}
@@ -237,6 +243,75 @@ export default async function ServicePage({
             {sp.receiptsCta} <span aria-hidden>→</span>
           </Link>
         </section>
+
+        {/* ── The option that lives inside this offer ─────────────────────── */}
+        {/* Signature (ruling 2026-12-04): what used to be sold as a separate
+            « immersif & identité » offer is an option of the showcase site.
+            A hairline frame with two corner ticks — the armorial grammar of
+            the client marks — keeps it apart from the gold card of the free
+            X-ray further down. */}
+        {option && (
+          <section
+            id={option.anchor}
+            aria-labelledby={`${option.anchor}-title`}
+            className="mt-20 scroll-mt-32 md:mt-24"
+          >
+            <Reveal>
+              <div className="eam-frame px-1 py-10 md:px-6 md:py-14">
+                {/* Its name and what it is, facing the sentence that draws
+                    the line between the site and its option. */}
+                <div className="grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-end">
+                  <div>
+                    <p className="text-mono-label text-gold/85">
+                      {dict.pricing.option}
+                    </p>
+                    <h2
+                      id={`${option.anchor}-title`}
+                      className="foil mt-4 w-fit font-display text-3xl leading-[1.02]"
+                    >
+                      {option.name[locale]}
+                    </h2>
+                    <p className="text-mono-label mt-4 leading-relaxed text-muted">
+                      {option.sub[locale]}
+                    </p>
+                  </div>
+                  <p className="max-w-2xl text-lg leading-relaxed text-ink lg:pb-1">
+                    {option.lead[locale]}
+                  </p>
+                </div>
+                <ul className="mt-12 grid gap-8 md:grid-cols-3">
+                  {option.parts.map((part) => (
+                    <li
+                      key={part.title[locale]}
+                      className="border-t border-gold/30 pt-5"
+                    >
+                      <h3 className="font-display text-xl text-ink">
+                        {part.title[locale]}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted">
+                        {part.text[locale]}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-12 flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+                  <p className="text-mono-label max-w-xl leading-relaxed text-faint">
+                    {sp.optionQuote}
+                  </p>
+                  <Magnetic strength={0.22}>
+                    <Link
+                      href={`${localizedPath(locale, "contact")}?sujet=${option.sujet}`}
+                      className="text-mono-label inline-flex items-center gap-2 rounded-full border border-gold/40 px-7 py-3.5 text-ink transition-colors duration-300 hover:bg-gold hover:text-deep"
+                    >
+                      {sp.optionCta} {option.name[locale]}{" "}
+                      <span aria-hidden>→</span>
+                    </Link>
+                  </Magnetic>
+                </div>
+              </div>
+            </Reveal>
+          </section>
+        )}
 
         {/* ── Three real proofs with captures ─────────────────────────────── */}
         {/* Below sm the proofs are the phone captures themselves, on a snap

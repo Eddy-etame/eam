@@ -13,7 +13,7 @@ import { FAQ } from '@/components/sections/FAQ'
 import { ContactCTA } from '@/components/sections/ContactCTA'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { CategoryChips } from '@/components/work/CategoryChips'
-import { organizationSchema, websiteSchema, faqSchema, serviceSchema } from '@/lib/schema'
+import { organizationSchema, websiteSchema, faqSchema, offersSchema } from '@/lib/schema'
 import { absoluteUrl, localizedPath } from '@/lib/seo'
 import { clients } from '@/lib/clients'
 import { microdidactProjects } from '@/lib/projects'
@@ -62,7 +62,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         data={[
           organizationSchema(locale, dict.meta.home.description),
           websiteSchema(locale, dict.meta.home.description),
-          serviceSchema(dict.services.items, locale),
+          offersSchema(locale),
           faqSchema(homeFaq),
           clientsListSchema,
         ]}

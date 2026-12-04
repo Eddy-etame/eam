@@ -15,6 +15,8 @@ import { siteConfig } from '@/lib/site.config'
  */
 
 const abs = (path: string) => `${siteConfig.url}${path}`
+/** French sets a no-break space before a colon; English sets none. */
+const colon = (locale: Locale) => (locale === 'fr' ? ' :' : ':')
 
 function frontmatter(locale: Locale, path: string, title: string): string {
   return [
@@ -126,11 +128,24 @@ function servicesHubMarkdown(locale: Locale): string {
     frontmatter(locale, '/services', dict.servicesPage.hub.title),
     dict.servicesPage.hub.lead,
     '',
-    ...servicePages.map((s) => {
-      const band = dict.pricing.bands[s.bandIndex]
-      const terms = band.price ? `${dict.pricing.from} ${band.price}` : dict.servicesPage.metaQuote
-      return `- **${s.name[locale]}** — ${s.h1[locale]} (${terms}) → ${abs(`/${locale}/services/${s.slug}`)}`
+    ...servicePages.flatMap((s) => {
+      const terms = s.price ? `${dict.pricing.from} ${s.price[locale]}` : dict.servicesPage.metaQuote
+      const url = abs(`/${locale}/services/${s.slug}`)
+      return [
+        `- **${s.name[locale]}** — ${s.h1[locale]} (${terms}) → ${url}`,
+        ...s.includes.map((line) => `  - ${line[locale]}`),
+        ...(s.option
+          ? [`  - ${dict.pricing.option}${colon(locale)} **${s.option.name[locale]}** — ${s.option.sub[locale]} → ${url}#${s.option.anchor}`]
+          : []),
+      ]
     }),
+    '',
+    `## ${dict.pricing.title}`,
+    '',
+    dict.pricing.intro,
+    '',
+    `- ${dict.pricing.offer.label}: ${dict.pricing.offer.text}`,
+    `- ${dict.pricing.note}`,
     footerLinks(locale),
   ]
   return lines.join('\n')
@@ -140,9 +155,8 @@ function servicePageMarkdown(locale: Locale, slug: string): string | null {
   const page = getServicePage(slug)
   if (!page) return null
   const dict = getDictionary(locale)
-  const band = dict.pricing.bands[page.bandIndex]
   const lines: string[] = [
-    frontmatter(locale, `/services/${slug}`, `${page.name[locale]} — ${band.price ?? dict.servicesPage.metaQuote}`),
+    frontmatter(locale, `/services/${slug}`, `${page.name[locale]} — ${page.price?.[locale] ?? dict.servicesPage.metaQuote}`),
     page.h1[locale],
     '',
     page.lead[locale],
@@ -151,6 +165,18 @@ function servicePageMarkdown(locale: Locale, slug: string): string | null {
     '',
     ...page.deliverables.map((d) => `- **${d.title[locale]}** — ${d.text[locale]}`),
     '',
+    ...(page.option
+      ? [
+          `## ${dict.pricing.option}${colon(locale)} ${page.option.name[locale]} — ${page.option.sub[locale]}`,
+          '',
+          page.option.lead[locale],
+          '',
+          ...page.option.parts.map((part) => `- **${part.title[locale]}** — ${part.text[locale]}`),
+          '',
+          `${dict.servicesPage.optionQuote} → ${abs(`/${locale}/contact?sujet=${page.option.sujet}`)}`,
+          '',
+        ]
+      : []),
     `## ${page.proofsTitle[locale]}`,
     '',
     ...page.proofSlugs.map((s) => `- ${getProject(s)?.name ?? s}: ${abs(`/${locale}/work/${s}`)}`),
@@ -218,9 +244,9 @@ function contactMarkdown(locale: Locale): string {
     '',
     dict.pricing.intro,
     '',
-    ...dict.pricing.bands.map(
-      (b) =>
-        `- ${b.name}: ${b.price ? `${dict.pricing.from} ${b.price}` : dict.servicesPage.metaQuote} → ${abs(`/${locale}/contact?sujet=${b.sujet}`)}`,
+    ...servicePages.map(
+      (s) =>
+        `- ${s.name[locale]}: ${s.price ? `${dict.pricing.from} ${s.price[locale]}` : dict.servicesPage.metaQuote} → ${abs(`/${locale}/contact?sujet=${s.sujet}`)}`,
     ),
     footerLinks(locale),
   ]
