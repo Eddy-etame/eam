@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Reveal } from '@/components/ui/Reveal'
 import type { Dictionary } from '@/i18n/dictionaries'
 
@@ -10,17 +11,29 @@ import type { Dictionary } from '@/i18n/dictionaries'
  * render another set (e.g. the brand FAQ on /about). Google allows one FAQPage
  * instance per FAQ set — keep the JSON-LD emitted by the page in sync with the
  * items rendered here.
+ *
+ * Since 2026-12-04 the home shows the six questions flagged `home` and links
+ * to the complete set on /about (Eddy: « 6 FAQs on home, the 12 on the about
+ * page »): the final call no longer waits behind thirteen answers, and every
+ * question still lives in server-rendered HTML with its JSON-LD — each one
+ * marked up on exactly one page.
  */
 export function FAQ({
   dict,
   items,
   title,
   eyebrow,
+  id = 'faq',
+  more,
 }: {
   dict: Dictionary
   items?: { q: string; a: string }[]
   title?: string
   eyebrow?: string
+  /** Section anchor — a page showing two FAQ sets gives each its own. */
+  id?: string
+  /** A link under the list to the complete set. */
+  more?: { href: string; label: string }
 }) {
   const faq = {
     eyebrow: eyebrow ?? dict.faq.eyebrow,
@@ -28,13 +41,14 @@ export function FAQ({
     items: items ?? dict.faq.items,
   }
   return (
-    <section id="faq" className="border-t border-line px-6 py-24 md:px-12 md:py-32 lg:px-20">
+    <section id={id} className="border-t border-line px-6 py-24 md:px-12 md:py-32 lg:px-20">
       <div className="mx-auto grid max-w-[1640px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
           <p className="text-mono-label text-gold/85">{faq.eyebrow}</p>
           <h2 className="mt-5 text-3xl">{faq.title}</h2>
         </Reveal>
 
+        <div>
         <div className="border-t border-line">
           {faq.items.map((item, i) => (
             <details
@@ -56,6 +70,15 @@ export function FAQ({
               <p className="faq-answer mt-4 max-w-2xl leading-relaxed text-muted">{item.a}</p>
             </details>
           ))}
+        </div>
+        {more && (
+          <Link
+            href={more.href}
+            className="text-mono-label mt-4 inline-flex items-center gap-2 py-3 text-gold transition-colors hover:text-gold-bright"
+          >
+            {more.label} →
+          </Link>
+        )}
         </div>
       </div>
     </section>

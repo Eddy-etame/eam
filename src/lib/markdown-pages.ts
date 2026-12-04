@@ -58,7 +58,8 @@ function homeMarkdown(locale: Locale): string {
     '',
     `## FAQ`,
     '',
-    ...dict.faq.items.flatMap((item) => [`### ${item.q}`, '', item.a, '']),
+    ...dict.faq.items.filter((item) => item.home).flatMap((item) => [`### ${item.q}`, '', item.a, '']),
+    `${dict.faq.more} (${dict.faq.items.length}) : ${abs(`/${locale}/about`)}`,
     footerLinks(locale),
   ]
   return lines.join('\n')
@@ -190,6 +191,13 @@ function aboutMarkdown(locale: Locale): string {
     `## ${dict.about.valuesTitle}`,
     '',
     ...dict.about.values.map((v) => `- **${v.title}** — ${v.text}`),
+    '',
+    `## ${dict.brandFaq.title}`,
+    '',
+    ...dict.brandFaq.items.flatMap((item) => [`### ${item.q}`, '', item.a, '']),
+    `## ${dict.faq.title}`,
+    '',
+    ...dict.faq.items.flatMap((item) => [`### ${item.q}`, '', item.a, '']),
     footerLinks(locale),
   ]
   return lines.join('\n')

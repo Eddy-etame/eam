@@ -43,9 +43,10 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
             { name: dict.nav.home, url: absoluteUrl(localizedPath(locale)) },
             { name: dict.nav.studio, url: absoluteUrl(localizedPath(locale, 'about')) },
           ]),
-          // Brand FAQ only — the service FAQPage instance lives on the home
-          // page (Google: one FAQPage per FAQ set, never duplicated).
-          faqSchema(dict.brandFaq.items),
+          // One FAQPage for this page: the brand questions and the service
+          // questions the home does NOT mark up (it carries the six flagged
+          // `home`) — every question is marked up on exactly one page.
+          faqSchema([...dict.brandFaq.items, ...dict.faq.items.filter((item) => !item.home)]),
         ]}
       />
 
@@ -100,10 +101,13 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
 
       <FAQ
         dict={dict}
+        id="faq-marque"
         eyebrow={dict.brandFaq.eyebrow}
         title={dict.brandFaq.title}
         items={dict.brandFaq.items}
       />
+      {/* The complete service FAQ — the home shows six of these and links here. */}
+      <FAQ dict={dict} />
       </div>
 
       <div data-chapter="heraldic">

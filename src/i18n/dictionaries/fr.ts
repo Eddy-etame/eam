@@ -158,21 +158,26 @@ export const fr = {
   faq: {
     eyebrow: 'Questions fréquentes',
     title: 'Tout savoir sur EAM',
+    more: 'Toutes les questions',
     items: [
       {
         q: "Qu’est-ce que EAM ?",
+        home: true,
         a: "EAM est une agence digitale créative fondée en 2024 par trois associés — Etame, Angoula et Mbosseu, dont l’agence tire son nom. EAM conçoit des sites web sur-mesure, des applications métier et des stratégies de référencement (SEO & GEO) pour des PME, des commerces et des porteurs de projets en France, au Maroc et en Afrique francophone.",
       },
       {
         q: 'Quels services propose EAM ?',
+        home: true,
         a: "EAM réalise des sites vitrines et éditoriaux, des applications métier (dashboards, SaaS, PWA), du e-commerce, l’identité visuelle et le branding, ainsi que le référencement SEO et GEO.",
       },
       {
         q: 'EAM est-elle une agence web à Toulouse ?',
+        home: true,
         a: "L’équipe d’EAM a ses racines dans la région toulousaine : les trois fondateurs y ont forgé seize projets sous Microdidact, et le réseau Boxing Center, client direct, est toulousain. EAM travaille à distance pour des clients en France, au Maroc, en Afrique francophone et à l’international ; l’adresse du siège n’est pas publiée.",
       },
       {
         q: "Qu’est-ce que le GEO (Generative Engine Optimization) ?",
+        home: true,
         a: "Le GEO consiste à optimiser un site pour qu’il soit cité par les moteurs de réponse IA comme ChatGPT, Perplexity et les AI Overviews de Google. EAM l’intègre à chaque projet : contenu structuré, données structurées schema.org, fichier llms.txt et réponses factuelles directes.",
       },
       {
@@ -185,10 +190,12 @@ export const fr = {
       },
       {
         q: 'Combien coûte un site web avec EAM ?',
+        home: true,
         a: "Chaque site est chiffré sur-mesure : le prix dépend du périmètre — nombre de pages, fonctionnalités, contenus à créer. Décrivez-nous votre projet : vous recevez un devis précis et gratuit sous 24 à 48 heures, sans engagement, et vous parlez directement aux ingénieurs qui le construiront. L’accompagnement SEO & GEO démarre à 300 € HT par mois.",
       },
       {
         q: 'Quels sont les délais pour obtenir un devis ?',
+        home: true,
         a: "EAM répond sous 24 à 48 heures après un premier échange, avec un devis gratuit. Les délais de réalisation dépendent du périmètre de chaque projet et sont précisés dans ce devis.",
       },
       {

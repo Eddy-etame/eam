@@ -53,6 +53,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     })),
   }
 
+  // The home carries six questions; the complete set lives on /about.
+  const homeFaq = dict.faq.items.filter((item) => item.home)
+
   return (
     <main id="content">
       <JsonLd
@@ -60,7 +63,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           organizationSchema(locale, dict.meta.home.description),
           websiteSchema(locale, dict.meta.home.description),
           serviceSchema(dict.services.items, locale),
-          faqSchema(dict.faq.items),
+          faqSchema(homeFaq),
           clientsListSchema,
         ]}
       />
@@ -88,7 +91,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {/* Human proof — client-approved quotes, each linking to its case */}
         <Testimonials locale={locale} dict={dict} />
         <AboutTeaser locale={locale} dict={dict} />
-        <FAQ dict={dict} />
+        <FAQ
+          dict={dict}
+          items={homeFaq}
+          more={{
+            href: `${localizedPath(locale, 'about')}#faq`,
+            label: `${dict.faq.more} (${dict.faq.items.length})`,
+          }}
+        />
       </div>
       <div data-chapter="heraldic">
         <ContactCTA locale={locale} dict={dict} />

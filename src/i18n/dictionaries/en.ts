@@ -154,21 +154,26 @@ export const en = {
   faq: {
     eyebrow: 'Frequently asked',
     title: 'Everything about EAM',
+    more: 'All questions',
     items: [
       {
         q: 'What is EAM?',
+        home: true,
         a: "EAM is a creative digital agency founded in 2024 by three partners — Etame, Angoula and Mbosseu, whose names form the agency’s name. EAM builds bespoke websites, business applications and search strategies (SEO & GEO) for SMEs, local businesses and founders across France, Morocco and francophone Africa.",
       },
       {
         q: 'What services does EAM offer?',
+        home: true,
         a: 'EAM builds showcase and editorial websites, business applications (dashboards, SaaS, PWAs), e-commerce, visual identity and branding, plus SEO and GEO.',
       },
       {
         q: 'Is EAM a web agency in Toulouse?',
+        home: true,
         a: "EAM’s team has its roots in the Toulouse area: the three founders forged sixteen projects there under Microdidact, and the Boxing Center network, a direct client, is based in Toulouse. EAM works remotely for clients in France, Morocco, francophone Africa and internationally; the head-office address is not published.",
       },
       {
         q: 'What is GEO (Generative Engine Optimization)?',
+        home: true,
         a: "GEO is optimising a site to be cited by AI answer engines such as ChatGPT, Perplexity and Google’s AI Overviews. EAM bakes it into every project: structured content, schema.org data, an llms.txt file and direct, factual answers.",
       },
       {
@@ -181,10 +186,12 @@ export const en = {
       },
       {
         q: 'How much does a website with EAM cost?',
+        home: true,
         a: 'Every site is priced to measure: the cost depends on scope — number of pages, features, content to create. Tell us about your project and you get a precise, free quote within 24–48 hours, with no commitment, straight from the engineers who will build it. Monthly SEO & GEO support starts at €300 (excl. VAT).',
       },
       {
         q: 'How long does it take to get a quote?',
+        home: true,
         a: 'EAM replies within 24–48 hours of a first conversation, with a free quote. Build timelines depend on the scope of each project and are laid out in that quote.',
       },
       {
