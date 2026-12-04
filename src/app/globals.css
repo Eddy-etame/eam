@@ -547,14 +547,20 @@
   -webkit-mask-position: center, calc(50% - 1px) calc(50% - 1.2px);
   mask-position: center, calc(50% - 1px) calc(50% - 1.2px);
 }
+/* The legend: the lit mark's name, then its trade and year — two lines, so
+   a long name never wraps on a phone and the block never changes height. */
 .eam-marks-legend {
-  margin-top: 1.75rem;
-  min-height: 1.4em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.6rem;
+  min-height: 3.1em;
   text-align: center;
   color: var(--c-faint);
-  transition: color 0.5s ease;
 }
-.eam-marks-legend[data-lit] { color: var(--c-gold); }
+.eam-marks-legend > span { transition: color 0.5s ease; }
+.eam-marks-legend[data-lit] > span:first-child { color: var(--c-gold); }
 .eam-marks-switch {
   display: flex;
   justify-content: center;
@@ -578,11 +584,12 @@
 
 /* Armorial — a roll of arms: the marks set in rows inside a hairline frame
    with the corner ticks of the site's share cards. */
+[data-plaques='armorial'] .eam-marks-field { --mark-h: 2.3rem; }
 [data-plaques='armorial'] .eam-marks-viewport {
   position: relative;
   max-width: 1480px;
   margin-inline: auto;
-  padding: clamp(2.25rem, 5vw, 3.75rem) clamp(0.25rem, 3vw, 2.5rem);
+  padding: clamp(1.6rem, 3.6vw, 2.9rem) clamp(0.25rem, 2vw, 2rem);
   border-block: 1px solid var(--c-line);
 }
 [data-plaques='armorial'] .eam-marks-viewport::before,
@@ -595,12 +602,30 @@
 }
 [data-plaques='armorial'] .eam-marks-viewport::before { top: -1px; left: 0; border-right: 0; border-bottom: 0; }
 [data-plaques='armorial'] .eam-marks-viewport::after { right: 0; bottom: -1px; border-left: 0; border-top: 0; }
+/* Twenty marks in deliberate rows — 4 × 5 on a phone, 5 × 4 on a tablet,
+   10 × 2 on a wide screen — each centred in a cell as tall as the tallest
+   mark, so every row shares one axis whatever the marks' own heights. */
 [data-plaques='armorial'] .eam-marks-list {
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(1.9rem, 4.4vw, 3.4rem) clamp(1.9rem, 5vw, 4.4rem);
+  row-gap: clamp(1.5rem, 3.2vw, 2.4rem);
 }
-[data-plaques='armorial'] .eam-mark-repeat { display: none; }
+[data-plaques='armorial'] .eam-marks-list > li {
+  display: flex;
+  flex: 0 0 25%;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(var(--mark-h) * 1.42);
+}
+[data-plaques='armorial'] .eam-marks-list > li.eam-mark-repeat { display: none; }
+@media (min-width: 640px) {
+  [data-plaques='armorial'] .eam-marks-field { --mark-h: 2.9rem; }
+  [data-plaques='armorial'] .eam-marks-list > li { flex-basis: 20%; }
+}
+@media (min-width: 1280px) {
+  [data-plaques='armorial'] .eam-marks-field { --mark-h: 3.3rem; }
+  [data-plaques='armorial'] .eam-marks-list > li { flex-basis: 10%; }
+}
 
 /* Frise — one line that drifts under a fixed light, marked by two ticks. */
 [data-plaques='frise'] .eam-marks-field { padding-inline: 0; --mark-h: 2.9rem; }

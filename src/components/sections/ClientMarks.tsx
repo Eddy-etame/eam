@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { ScrollTrigger } from '@/lib/gsap'
 
 export interface ClientMark {
   name: string
@@ -57,7 +58,14 @@ export function ClientMarks({ marks, legend, labels }: { marks: ClientMark[]; le
     const section = field.current?.closest('section')
     if (!section || !skin) return
     section.setAttribute('data-plaques', skin)
-    return () => section.setAttribute('data-plaques', 'cartes')
+    // A skin changes the section's height after the page measured itself: the
+    // chapter palettes and the pinned rail below must measure again, or the
+    // next chapter's steel arrives while the gold is still on screen.
+    const remeasure = requestAnimationFrame(() => ScrollTrigger.refresh())
+    return () => {
+      cancelAnimationFrame(remeasure)
+      section.setAttribute('data-plaques', 'cartes')
+    }
   }, [skin])
 
   // The light.
@@ -69,7 +77,9 @@ export function ClientMarks({ marks, legend, labels }: { marks: ClientMark[]; le
       const p = legendRef.current
       if (!p) return
       const m = i >= 0 ? marks[i % marks.length] : null
-      p.textContent = m ? `${m.name} — ${m.caption}` : legend
+      const [first, second] = Array.from(p.children)
+      if (first) first.textContent = m ? m.name : legend
+      if (second) second.textContent = m ? m.caption : ''
       p.toggleAttribute('data-lit', !!m)
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -217,7 +227,8 @@ export function ClientMarks({ marks, legend, labels }: { marks: ClientMark[]; le
         </ul>
       </div>
       <p ref={legendRef} className="eam-marks-legend text-mono-label" aria-hidden>
-        {legend}
+        <span>{legend}</span>
+        <span />
       </p>
     </div>
   )
