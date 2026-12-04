@@ -140,7 +140,7 @@ def main():
     masses = sorted(v[2] for v in manifest.values())
     median = masses[len(masses) // 2]
     for v in manifest.values():
-        v[2] = round(float(np.clip((median / v[2]) ** 0.5, 0.74, 1.42)), 3)
+        v[2] = round(float(np.clip((median / v[2]) ** 0.5, 0.74, 1.28)), 3)
     with open(MANIFEST, 'w', encoding='utf-8', newline='\n') as fh:
         json.dump(manifest, fh, indent=2)
         fh.write('\n')

@@ -615,7 +615,7 @@
   flex: 0 0 25%;
   align-items: center;
   justify-content: center;
-  min-height: calc(var(--mark-h) * 1.42);
+  min-height: calc(var(--mark-h) * 1.28);
 }
 [data-plaques='armorial'] .eam-marks-list > li.eam-mark-repeat { display: none; }
 @media (min-width: 640px) {
