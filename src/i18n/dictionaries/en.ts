@@ -332,9 +332,8 @@ export const en = {
     visit: 'Visit the live site',
     next: 'Next project',
     back: 'Back to the registry',
-    /** The pinned journey's try-out (?traversee=…): the index and the pace switch. */
+    /** The pinned journey's index of rooms, on the right edge. */
     index: 'Jump to a project',
-    pace: { label: 'Pace of the crossing', longue: 'Long', courte: 'Short' },
   },
   microdidact: {
     meta: {

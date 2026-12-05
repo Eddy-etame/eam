@@ -497,7 +497,9 @@ async function marks() {
   await ctx.close()
 }
 
-// ── SUITE: traversee (the pinned Microdidact journey and its two paces) ─────
+// ── SUITE: traversee (the pinned Microdidact journey) ───────────────────────
+// About three screens of scroll a project since 2026-12-05 (it was 8.7), and
+// an index of the rooms on the right edge.
 async function traversee() {
   const VH = 900
   const facts = (page) =>
@@ -509,15 +511,18 @@ async function traversee() {
         journey: spacer && pin ? Math.round(spacer.getBoundingClientRect().height - pin.getBoundingClientRect().height) : 0,
         doc: document.documentElement.scrollHeight,
         rooms: document.querySelectorAll('[data-tr-room]').length,
-        switcher: document.querySelectorAll('[data-tr-pin] button[aria-pressed]').length,
-        pressed: document.querySelector('[data-tr-pin] button[aria-pressed="true"]')?.textContent ?? null,
+        buttons: document.querySelectorAll('[data-tr-pin] button').length,
         index: document.querySelectorAll('[data-tr-pin] nav a[href^="#salle-"]').length,
         current: document.querySelector('[data-tr-pin] nav a[aria-current="true"]')?.textContent ?? null,
+        count: document.querySelector('[data-tr-count]')?.textContent ?? null,
         hash: location.hash,
-        search: location.search,
         y: Math.round(scrollY),
       }
     })
+  const openRooms = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-tr-room]')].filter((r) => getComputedStyle(r).visibility === 'visible').map((r) => r.getAttribute('aria-label')),
+    )
   const pinStart = (page) =>
     page.evaluate(() => Math.round(document.querySelector('.pin-spacer').getBoundingClientRect().top + scrollY))
   // Real wheel events up to the line, then an exact landing (Lenis glides).
@@ -526,99 +531,92 @@ async function traversee() {
     await page.evaluate((to) => window.__eamLenis?.scrollTo(to, { immediate: true, force: true }), y)
     await page.waitForTimeout(1500)
   }
+  // The texts of the open room, measured against the screen and the instruments.
+  const interior = (page) =>
+    page.evaluate(() => {
+      const room = [...document.querySelectorAll('[data-tr-room]')].find((r) => getComputedStyle(r).visibility === 'visible')
+      if (!room) return null
+      const box = (el) => el.getBoundingClientRect()
+      const texts = [...room.querySelectorAll('[data-room-col] h4, [data-room-col] p, [data-room-col] a')].map(box).filter((b) => b.height > 0 && b.bottom > 0)
+      const spine = box(document.querySelector('[data-tr-pin] nav'))
+      const count = box(document.querySelector('[data-tr-count]'))
+      const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+      return {
+        lowest: Math.round(Math.max(...texts.map((b) => b.bottom))),
+        vh: innerHeight,
+        underSpine: texts.filter((b) => hit(b, spine)).length,
+        underCount: texts.filter((b) => hit(b, count)).length,
+      }
+    })
 
-  // 1 — the public journey is untouched: long, no switch, no index.
+  // 1 — the journey itself.
   let { ctx, page, errors } = await open('d', '/fr/work/microdidact')
   const pub = await facts(page)
-  const perPub = pub.journey / Math.max(1, pub.rooms) / VH
-  console.log('TRAVERSEE public', JSON.stringify(pub), `→ ${perPub.toFixed(1)} screens a project`)
-  log(pub.pinned && pub.rooms === 16, '[public] the pinned journey holds its sixteen rooms', JSON.stringify(pub))
-  log(pub.switcher === 0 && pub.index === 0, '[public] no switch, no index: the journey is as shipped')
-  log(errors.length === 0, '[public] console clean', errors.join(' | '))
-  await ctx.close()
+  const per = pub.journey / Math.max(1, pub.rooms) / VH
+  console.log('TRAVERSEE', JSON.stringify(pub), `→ ${per.toFixed(1)} screens a project`)
+  log(pub.pinned && pub.rooms === 16, 'the pinned journey holds its sixteen rooms', JSON.stringify(pub))
+  log(per > 2.2 && per < 3.6, 'about three screens of scroll a project', per.toFixed(2))
+  log(pub.index === 16 && pub.current === '01', 'the index lists the sixteen rooms, on the first', JSON.stringify({ index: pub.index, current: pub.current }))
+  log(pub.buttons === 0, 'nothing of the pace switch is left', String(pub.buttons))
 
-  // 2 — the try-out, short pace.
-  ;({ ctx, page, errors } = await open('d', '/fr/work/microdidact?traversee=courte'))
-  const short = await facts(page)
-  const perShort = short.journey / Math.max(1, short.rooms) / VH
-  console.log('TRAVERSEE courte', JSON.stringify(short), `→ ${perShort.toFixed(1)} screens a project`)
-  log(short.switcher === 2 && short.pressed === 'Courte', '[courte] the switch shows, on Courte', JSON.stringify(short.pressed))
-  log(short.index === 16, '[courte] the index lists the sixteen rooms', String(short.index))
-  log(perShort > 2.2 && perShort < 3.6, '[courte] about three screens a project', perShort.toFixed(2))
-  log(perShort < perPub * 0.5, '[courte] less than half the public journey', `${perShort.toFixed(1)} vs ${perPub.toFixed(1)}`)
-
-  // Walk the first project: the rail, the room opening, the interior, the rest.
+  // Walk the first project: the rail, the room opening, the interior.
   const start = await pinStart(page)
-  const per = short.journey / short.rooms
   let n = 0
-  for (const at of [0.02, 0.2, 0.38, 0.62, 0.8, 0.97]) {
-    await goto(page, Math.round(start + per * at))
-    await shot(page, `traversee-courte-${String(++n).padStart(2, '0')}`)
+  for (const px of [40, 300, 700, 1300, 1800, 2150]) {
+    await goto(page, start + px)
+    await shot(page, `traversee-${String(++n).padStart(2, '0')}`)
   }
-  // The interior of a room must hold in the screen: nothing of its text under the fold.
-  await goto(page, Math.round(start + per * 0.8))
-  const interior = await page.evaluate(() => {
-    const room = [...document.querySelectorAll('[data-tr-room]')].find((r) => getComputedStyle(r).visibility === 'visible')
-    if (!room) return null
-    const texts = [...room.querySelectorAll('h4, p, a')].filter((el) => el.closest('[data-room-col]'))
-    const boxes = texts.map((el) => el.getBoundingClientRect()).filter((b) => b.height > 0)
-    return { lowest: Math.round(Math.max(...boxes.map((b) => b.bottom))), vh: innerHeight }
-  })
-  log(!!interior, '[courte] a room is open at four fifths of its span', JSON.stringify(interior))
 
-  // The index jumps: room 9, then the arrow key to room 10.
+  // The index jumps to room 9 with a clean cut; the arrow key walks on to room 10.
   await page.locator('[data-tr-pin] nav a').nth(8).click()
   await page.waitForTimeout(1600)
   const at9 = await facts(page)
-  await shot(page, 'traversee-courte-jump-09')
-  log(at9.current === '09', '[courte] the index lands on room 09', JSON.stringify({ current: at9.current, hash: at9.hash }))
-  const room9 = await page.evaluate(() => {
-    const open = [...document.querySelectorAll('[data-tr-room]')].filter((r) => getComputedStyle(r).visibility === 'visible')
-    return open.map((r) => r.getAttribute('aria-label'))
-  })
-  log(room9.length === 1, '[courte] exactly one room is open after the jump', JSON.stringify(room9))
+  await shot(page, 'traversee-jump-09')
+  log(at9.current === '09' && /^09/.test(at9.count ?? ''), 'the index lands on room 09', JSON.stringify({ current: at9.current, count: at9.count, hash: at9.hash }))
+  const room9 = await openRooms(page)
+  log(room9.length === 1, 'exactly one room is open after the jump', JSON.stringify(room9))
   // The pointer gone, no entry keeps its label up (a click must not leave one behind).
   await page.mouse.move(700, 300)
   await page.waitForTimeout(500)
   const stuck = await page.evaluate(() =>
     [...document.querySelectorAll('[data-tr-pin] nav li > span')].filter((el) => Number(getComputedStyle(el).opacity) > 0.05).map((el) => el.textContent),
   )
-  log(stuck.length === 0, '[courte] no index label stays up after a click', JSON.stringify(stuck))
+  log(stuck.length === 0, 'no index label stays up after a click', JSON.stringify(stuck))
   await page.keyboard.press('ArrowRight')
   await page.waitForTimeout(1800)
   const at10 = await facts(page)
-  log(at10.current === '10', '[courte] the arrow key walks on to room 10', String(at10.current))
+  log(at10.current === '10', 'the arrow key walks on to room 10', String(at10.current))
+
   // The end of panel 10's approach (an odd panel: its name is set on the
   // right, where the instruments are): the name must stay clear of their row.
   await goto(page, at10.y - Math.round(VH * 0.45) - 90)
-  await shot(page, 'traversee-courte-approach')
+  await shot(page, 'traversee-approach')
   const approach = await page.evaluate(() => {
-    const names = [...document.querySelectorAll('[data-tr-panel] [data-tr-name]')].map((n) => n.getBoundingClientRect()).filter((b) => b.right > 0 && b.left < innerWidth)
+    const names = [...document.querySelectorAll('[data-tr-panel] [data-tr-name]')].map((el) => el.getBoundingClientRect()).filter((b) => b.right > 0 && b.left < innerWidth)
     const row = document.querySelector('[data-tr-count]').parentElement.getBoundingClientRect()
-    return { names: names.length, lowestName: Math.round(Math.max(...names.map((b) => b.bottom))), rowTop: Math.round(row.top) }
+    const spine = document.querySelector('[data-tr-pin] nav').getBoundingClientRect()
+    return {
+      names: names.length,
+      lowestName: Math.round(Math.max(...names.map((b) => b.bottom))),
+      rowTop: Math.round(row.top),
+      // the name of the panel in focus (the one nearest the centre) against the spine
+      focusRight: Math.round(names.sort((a, b) => Math.abs(a.left + a.width / 2 - innerWidth / 2) - Math.abs(b.left + b.width / 2 - innerWidth / 2))[0].right),
+      spineLeft: Math.round(spine.left),
+    }
   })
-  log(approach.names > 0 && approach.lowestName <= approach.rowTop, '[courte] a panel name never runs under the instruments', JSON.stringify(approach))
+  log(approach.names > 0 && approach.lowestName <= approach.rowTop, 'a panel name never runs under the instruments', JSON.stringify(approach))
+  log(approach.focusRight <= approach.spineLeft, 'the name of the panel in focus stays clear of the index', JSON.stringify(approach))
+
   // Room 10 at rest: its interior holds in the screen, nothing under the fold,
   // nothing under the index or the instruments.
   await goto(page, at10.y + Math.round(VH / 0.9) + 120)
-  await shot(page, 'traversee-courte-interior-at-rest')
-  const rest = await page.evaluate(() => {
-    const room = [...document.querySelectorAll('[data-tr-room]')].find((r) => getComputedStyle(r).visibility === 'visible')
-    if (!room) return null
-    const box = (el) => el.getBoundingClientRect()
-    const texts = [...room.querySelectorAll('[data-room-col] h4, [data-room-col] p, [data-room-col] a')].map(box).filter((b) => b.height > 0 && b.bottom > 0)
-    const spine = box(document.querySelector('[data-tr-pin] nav'))
-    const count = box(document.querySelector('[data-tr-count]'))
-    const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
-    return {
-      lowest: Math.round(Math.max(...texts.map((b) => b.bottom))),
-      vh: innerHeight,
-      underSpine: texts.filter((b) => hit(b, spine)).length,
-      underCount: texts.filter((b) => hit(b, count)).length,
-    }
-  })
-  log(!!rest && rest.lowest <= rest.vh, '[courte] the interior of a room holds in one screen', JSON.stringify(rest))
-  log(!!rest && rest.underSpine === 0 && rest.underCount === 0, '[courte] no text of the room sits under the index or the counter', JSON.stringify(rest))
+  await shot(page, 'traversee-interior-at-rest')
+  const rest = await interior(page)
+  log(!!rest && rest.lowest <= rest.vh, 'the interior of a room holds in one screen', JSON.stringify(rest))
+  log(!!rest && rest.underSpine === 0 && rest.underCount === 0, 'no text of the room sits under the index or the counter', JSON.stringify(rest))
+  const hash10 = await page.evaluate(() => location.hash)
+  log(hash10 === '#salle-la-brigade-mobile', 'the address names the room the walker is in', hash10)
+
   // Hovering an entry of the index names its room.
   await page.locator('[data-tr-pin] nav a').nth(2).hover()
   await page.waitForTimeout(500)
@@ -626,68 +624,70 @@ async function traversee() {
     const el = document.querySelectorAll('[data-tr-pin] nav li')[2]?.querySelector('span')
     return el ? { text: el.textContent, opacity: getComputedStyle(el).opacity } : null
   })
-  await shot(page, 'traversee-courte-index-hover')
-  log(!!tip && tip.opacity === '1' && tip.text === 'Mon Boum', '[courte] an index entry names its room under the pointer', JSON.stringify(tip))
+  await shot(page, 'traversee-index-hover')
+  log(!!tip && tip.opacity === '1' && tip.text === 'Mon Boum', 'an index entry names its room under the pointer', JSON.stringify(tip))
   await page.mouse.move(700, 300)
 
-  // 3 — switch to Longue mid-walk: same room, the long journey back.
-  await page.locator('[data-tr-pin] button[aria-pressed="false"]').click()
-  await page.waitForTimeout(2600)
-  const long = await facts(page)
-  const perLong = long.journey / Math.max(1, long.rooms) / VH
-  console.log('TRAVERSEE longue (switched)', JSON.stringify(long), `→ ${perLong.toFixed(1)} screens a project`)
-  await shot(page, 'traversee-longue-after-switch')
-  log(long.pressed === 'Longue' && long.index === 0, '[switch] Longue: the index leaves, the switch stays', JSON.stringify({ pressed: long.pressed, index: long.index }))
-  log(Math.abs(long.journey - pub.journey) < 4, '[switch] Longue is exactly the public journey', `${long.journey} vs ${pub.journey}`)
-  log(/traversee=longue/.test(long.search), '[switch] the address carries the pace', long.search)
-  const stayed = await page.evaluate(() => document.querySelector('[data-tr-count]')?.textContent ?? '')
-  log(/^10/.test(stayed.trim()) && /la-brigade-mobile$/.test(long.hash), '[switch] the walker stays in the room they were in', `${stayed.trim()} ${long.hash}`)
-  // And back.
-  await page.locator('[data-tr-pin] button[aria-pressed="false"]').click()
-  await page.waitForTimeout(2600)
-  const back = await facts(page)
-  log(back.pressed === 'Courte' && back.index === 16 && back.current === '10', '[switch] back to Courte, still room 10', JSON.stringify({ pressed: back.pressed, current: back.current }))
-  await shot(page, 'traversee-courte-after-switch')
+  // The keyboard reaches the index: the focused entry shows its ring and its name, Enter jumps.
+  await page.locator('[data-tr-pin] nav a').nth(12).focus()
+  await page.keyboard.press('Tab')
+  await page.waitForTimeout(400)
+  const focused = await page.evaluate(() => {
+    const a = document.activeElement
+    const label = a?.parentElement?.querySelector('span')
+    return { entry: a?.textContent ?? null, ring: a ? getComputedStyle(a).outlineStyle : null, label: label ? getComputedStyle(label).opacity : null }
+  })
+  log(focused.entry === '14' && focused.ring !== 'none' && focused.label === '1', 'the keyboard focus rings an entry and names its room', JSON.stringify(focused))
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(1700)
+  const at14 = await facts(page)
+  log(at14.current === '14', 'Enter on an entry jumps to its room', String(at14.current))
 
   // The page after the journey still stands where it should: walk out of the pin.
-  const end = (await pinStart(page)) + back.journey
-  await goto(page, end + 500)
-  await shot(page, 'traversee-courte-after-the-pin')
-  log((await overflow(page)) <= 0, '[courte] no horizontal overflow', String(await overflow(page)))
-  log(errors.length === 0, '[courte] console clean', errors.join(' | '))
+  await goto(page, (await pinStart(page)) + pub.journey + 500)
+  await shot(page, 'traversee-after-the-pin')
+  log((await overflow(page)) <= 0, 'no horizontal overflow', String(await overflow(page)))
+  log(errors.length === 0, 'console clean', errors.join(' | '))
   await ctx.close()
 
-  // 4 — a lower laptop screen: the interior must still be readable whole.
+  // 2 — a deep link opens its room; the address of the retired try-out changes nothing.
+  ;({ ctx, page, errors } = await open('d', '/fr/work/microdidact?traversee=longue#salle-temps-dance'))
+  await page.waitForTimeout(1500)
+  const deep = await facts(page)
+  const deepRooms = await openRooms(page)
+  log(deep.journey === pub.journey && deep.buttons === 0, 'the retired ?traversee= address changes nothing', JSON.stringify({ journey: deep.journey, buttons: deep.buttons }))
+  log(deep.current === '15' && deepRooms.join() === 'Temps Dance', 'a deep link opens its room', JSON.stringify({ current: deep.current, rooms: deepRooms }))
+  log(errors.length === 0, '[deep link] console clean', errors.join(' | '))
+  await ctx.close()
+
+  // 3 — a lower laptop screen: the interior must still be readable whole.
   ctx = await browser.newContext({ viewport: { width: 1366, height: 700 }, deviceScaleFactor: 1, locale: 'fr-FR' })
   await ctx.addInitScript(() => sessionStorage.setItem('eam:intro-shown', '1'))
   page = await ctx.newPage()
   errors = []
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + String(e).slice(0, 200)))
-  await page.goto(ORIGIN + '/fr/work/microdidact?traversee=courte', { waitUntil: 'networkidle', timeout: 60000 })
+  await page.goto(ORIGIN + '/fr/work/microdidact', { waitUntil: 'networkidle', timeout: 60000 })
   await page.waitForTimeout(1500)
   const low = await facts(page)
+  console.log('TRAVERSEE 1366x700', JSON.stringify(low), `→ ${(low.journey / low.rooms / 700).toFixed(1)} screens a project`)
   // Room 5, mid-way through then at rest (through = one screen at 0.9 px per px).
   await page.locator('[data-tr-pin] nav a').nth(4).click()
   await page.waitForTimeout(1600)
+  await page.mouse.move(600, 260)
   const lowY = await page.evaluate(() => Math.round(scrollY))
   for (const [k, more] of [[1, 380], [2, Math.round(700 / 0.9) + 110]]) {
     await goto(page, lowY + more)
-    await shot(page, `traversee-courte-1366x700-${k}`)
+    await shot(page, `traversee-1366x700-${k}`)
   }
-  const lowRest = await page.evaluate(() => {
-    const room = [...document.querySelectorAll('[data-tr-room]')].find((r) => getComputedStyle(r).visibility === 'visible')
-    const texts = room ? [...room.querySelectorAll('[data-room-col] h4, [data-room-col] p, [data-room-col] a')].map((el) => el.getBoundingClientRect()).filter((b) => b.height > 0 && b.bottom > 0) : []
-    return texts.length ? { lowest: Math.round(Math.max(...texts.map((b) => b.bottom))), vh: innerHeight } : null
-  })
-  log(!!lowRest && lowRest.lowest <= lowRest.vh, '[1366×700] the interior still holds in the screen', JSON.stringify(lowRest))
-  console.log('TRAVERSEE courte 1366x700', JSON.stringify(low), `→ ${(low.journey / low.rooms / 700).toFixed(1)} screens a project`)
+  const lowRest = await interior(page)
+  log(!!lowRest && lowRest.lowest <= lowRest.vh && lowRest.underSpine === 0, '[1366×700] the interior still holds in the screen', JSON.stringify(lowRest))
   log(errors.length === 0, '[1366×700] no page error', errors.join(' | '))
   await ctx.close()
 
-  // 5 — a phone is not concerned: the vertical journey ignores the address.
-  ;({ ctx, page, errors } = await open('m', '/fr/work/microdidact?traversee=courte'))
+  // 4 — a phone keeps its vertical journey: no pin, no index.
+  ;({ ctx, page, errors } = await open('m', '/fr/work/microdidact'))
   const phone = await facts(page)
-  log(!phone.pinned && phone.switcher === 0, '[phone] the vertical journey has no pin and no switch', JSON.stringify({ pinned: phone.pinned, switcher: phone.switcher }))
+  log(!phone.pinned && phone.index === 0, '[phone] the vertical journey has no pin and no index', JSON.stringify({ pinned: phone.pinned, index: phone.index }))
   log(errors.length === 0, '[phone] console clean', errors.join(' | '))
   await ctx.close()
 }
