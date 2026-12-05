@@ -7,15 +7,20 @@
 # the per-route CSPs into the prebuilt edge config, deploy --prebuilt so the
 # hashes match the exact artifacts shipped. Verified A+ 2026-07-29.
 #
-# 2026-12-04: the repository moved to github.com/EddyEtame/eam and the project
-# to the Vercel team etameeddy01-1772 (the former team was blocked for fair
-# use on 2026-11-23). While the VERCEL_TOKEN secret is missing from this
-# repository the deploy job is SKIPPED, not failed. Builds belong here, on
-# GitHub's Linux runners: a local Linux build (Docker) starves the laptop.
+# TWO HOMES, ONE CODE (Eddy, 2026-12-05: « push to both repositories and
+# follow both, so that if one goes down again we have the other as backup »).
+# The same commit can be pushed to either repository; each one deploys to ITS
+# OWN Vercel project, with its own VERCEL_TOKEN secret, on its own address —
+# see « Which home is this » below. A home deploys only when it is declared
+# there, has its key, and is not shut by Vercel: otherwise the deploy job is
+# SKIPPED with a notice, never failed.
 #
-# One-time setup: repo Settings → Secrets and variables → Actions →
+# Builds belong here, on GitHub's Linux runners: a local Linux build (Docker)
+# starves the laptop this site is written on.
+#
+# One-time setup per repository: Settings → Secrets and variables → Actions →
 # New repository secret: VERCEL_TOKEN (create at vercel.com/account/tokens,
-# scoped to the team that owns the project).
+# scoped to the team that owns that home's project).
 name: Deploy A+ (prebuilt)
 
 on:
@@ -28,42 +33,91 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VERCEL_ORG_ID: team_OmmHUkVrifzIh8m77I6ke0HZ
-  VERCEL_PROJECT_ID: prj_1mAsqBFhopnEA2zDiNSah7u7yqlb
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-  # THE address of the site — decided here, once. The build bakes it into the
-  # canonical links, the sitemap, the share images, the structured data and
-  # llms.txt (see « Bake the public address » below), and the last step checks
-  # that production answers on it. Change the address in the Vercel dashboard,
-  # then change this line: nothing else.
-  #   2026-12-04  eam-agency-two.vercel.app — interim, the day the site moved
-  #               (eam-agency.vercel.app stays tied to the blocked project).
-  #   2026-12-05  eamagency.vercel.app — added in the dashboard at 01:00 UTC,
-  #               with the interim address redirecting to it.
-  SITE_ORIGIN: https://eamagency.vercel.app
 
 jobs:
-  # No deploy key, no deploy — and no red cross either.
+  # Which home is this, does it have its key, is it open? No red cross for a
+  # home that cannot deploy today.
   gate:
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.check.outputs.ready }}
+      org: ${{ steps.home.outputs.org }}
+      project: ${{ steps.home.outputs.project }}
+      origin: ${{ steps.home.outputs.origin }}
+      canonical: ${{ steps.home.outputs.canonical }}
     steps:
+      - name: Which home is this
+        id: home
+        run: |
+          # THE MAIN ADDRESS — the one every copy of the site names in its
+          # canonical links, sitemap, share images, structured data and
+          # llms.txt. Two live copies that each called themselves the original
+          # would compete in search results; a standby that names the main
+          # address is a backup, not a duplicate. One line to change.
+          #   2026-12-04  eam-agency-two.vercel.app — interim, the day the site
+          #               moved (it redirects to the next one since 2026-12-05).
+          #   2026-12-05  eamagency.vercel.app — added by Eddy in the Vercel
+          #               dashboard, « so that it doesn't conflict with the other
+          #               one »; not to be renamed.
+          MAIN=https://eamagency.vercel.app
+
+          # THE HOMES — repository → its Vercel team, its project, and the
+          # address that project answers on. (These ids are not secrets.)
+          case "$GITHUB_REPOSITORY" in
+            EddyEtame/eam)
+              # Since 2026-12-04. Team etameeddy01-1772, project eam-agency.
+              ORG=team_OmmHUkVrifzIh8m77I6ke0HZ
+              PROJECT=prj_1mAsqBFhopnEA2zDiNSah7u7yqlb
+              ORIGIN=https://eamagency.vercel.app
+              ;;
+            Eddy-etame/eam)
+              # The first home. Team eddy-etames-projects, project eam — shut
+              # by Vercel for fair use since 2026-11-23 (402 on every page).
+              ORG=team_Ru6PxeXQHAlGp0PQY6asmJov
+              PROJECT=prj_tcTi537y7SVMHbLdhh4ZLtBGuR7I
+              ORIGIN=https://eam-agency.vercel.app
+              ;;
+            *)
+              ORG=; PROJECT=; ORIGIN=
+              ;;
+          esac
+          {
+            echo "org=$ORG"
+            echo "project=$PROJECT"
+            echo "origin=$ORIGIN"
+            echo "canonical=$MAIN"
+          } >> "$GITHUB_OUTPUT"
       - id: check
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          ORIGIN: ${{ steps.home.outputs.origin }}
         run: |
-          if [ -n "$VERCEL_TOKEN" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::VERCEL_TOKEN is not set on this repository — deploy skipped. Add the secret (Settings → Secrets and variables → Actions)."
+          skip() { echo "ready=false" >> "$GITHUB_OUTPUT"; echo "::notice::$1 — deploy skipped."; exit 0; }
+          [ -n "$ORIGIN" ] || skip "No home is declared for $GITHUB_REPOSITORY in this workflow"
+          [ -n "$VERCEL_TOKEN" ] || skip "VERCEL_TOKEN is not set on this repository (Settings → Secrets and variables → Actions)"
+          # A home Vercel has shut answers 402 and refuses deployments: wait for
+          # it to reopen rather than fail at every push. A run started by hand
+          # (Actions → Run workflow) always tries, in case a first deployment is
+          # what reopens it.
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$ORIGIN/fr" || true)
+          if [ "$CODE" = "402" ] && [ "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]; then
+            skip "Vercel has shut this home ($ORIGIN answers 402)"
           fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+          echo "This home: $ORIGIN (answers $CODE before the deploy)."
 
   deploy:
     needs: gate
     if: needs.gate.outputs.ready == 'true'
     runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ needs.gate.outputs.org }}
+      VERCEL_PROJECT_ID: ${{ needs.gate.outputs.project }}
+      # Where THIS home answers — what the last step checks.
+      SITE_ORIGIN: ${{ needs.gate.outputs.origin }}
+      # The main address — what the build writes into every canonical link.
+      CANONICAL_ORIGIN: ${{ needs.gate.outputs.canonical }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -72,15 +126,16 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-      # SITE_ORIGIN wins over whatever the project's own NEXT_PUBLIC_SITE_URL
-      # variable says: on 2026-12-05 the address changed in the dashboard and a
-      # deploy went out still naming the old one in every canonical link.
-      - name: Bake the public address
+      # The main address wins over whatever the project's own
+      # NEXT_PUBLIC_SITE_URL variable says: on 2026-12-05 the address changed in
+      # the dashboard and a deploy went out still naming the old one in every
+      # canonical link.
+      - name: Bake the main address
         run: |
           f=.vercel/.env.production.local
           touch "$f"
           grep -v '^NEXT_PUBLIC_SITE_URL=' "$f" > "$f.tmp" || true
-          printf 'NEXT_PUBLIC_SITE_URL="%s"\n' "$SITE_ORIGIN" >> "$f.tmp"
+          printf 'NEXT_PUBLIC_SITE_URL="%s"\n' "$CANONICAL_ORIGIN" >> "$f.tmp"
           mv "$f.tmp" "$f"
       - run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
       - run: node scripts/vercel-output-harden.mjs
@@ -94,11 +149,11 @@ jobs:
           CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_ORIGIN/fr")
           if [ "$CODE" != "200" ]; then
             echo "FAIL: $SITE_ORIGIN/fr answers $CODE$(curl -s -o /dev/null -w ' → %{redirect_url}' "$SITE_ORIGIN/fr")."
-            echo "The deploy itself went out. If the address changed in the Vercel dashboard, set SITE_ORIGIN (top of this file) to the new one."
+            echo "The deploy itself went out. If this home's address changed in the Vercel dashboard, set its ORIGIN in « Which home is this » (top of this file)."
             exit 1
           fi
           CSP=$(curl -s -D - -o /dev/null "$SITE_ORIGIN/fr" | grep -i content-security-policy | head -1)
           echo "$CSP" | grep -q "script-src 'self' 'sha256" || { echo "FAIL: production CSP is not hash-locked"; exit 1; }
-          echo "OK: hash-locked CSP live"
-          curl -s "$SITE_ORIGIN/fr" | grep -q "rel=\"canonical\" href=\"$SITE_ORIGIN/fr\"" || { echo "FAIL: the canonical link of /fr does not name $SITE_ORIGIN"; exit 1; }
-          echo "OK: canonical links name $SITE_ORIGIN"
+          echo "OK: hash-locked CSP live on $SITE_ORIGIN"
+          curl -s "$SITE_ORIGIN/fr" | grep -q "rel=\"canonical\" href=\"$CANONICAL_ORIGIN/fr\"" || { echo "FAIL: the canonical link of /fr does not name $CANONICAL_ORIGIN"; exit 1; }
+          echo "OK: canonical links name $CANONICAL_ORIGIN"
