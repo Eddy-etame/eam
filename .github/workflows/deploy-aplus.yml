@@ -31,13 +31,16 @@ env:
   VERCEL_ORG_ID: team_OmmHUkVrifzIh8m77I6ke0HZ
   VERCEL_PROJECT_ID: prj_1mAsqBFhopnEA2zDiNSah7u7yqlb
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-  # Where production answers. eam-agency.vercel.app stays assigned to the
-  # blocked project until that team is unblocked (about 2026-12-19); until then
-  # the interim address is public AND canonical: the Vercel project carries
-  # NEXT_PUBLIC_SITE_URL with the same value, so the build bakes it in. The day
-  # the old name is released: attach it to this project, remove that variable,
-  # set SITE_ORIGIN back, redirect the interim address to it, redeploy.
-  SITE_ORIGIN: https://eam-agency-two.vercel.app
+  # THE address of the site — decided here, once. The build bakes it into the
+  # canonical links, the sitemap, the share images, the structured data and
+  # llms.txt (see « Bake the public address » below), and the last step checks
+  # that production answers on it. Change the address in the Vercel dashboard,
+  # then change this line: nothing else.
+  #   2026-12-04  eam-agency-two.vercel.app — interim, the day the site moved
+  #               (eam-agency.vercel.app stays tied to the blocked project).
+  #   2026-12-05  eamagency.vercel.app — added in the dashboard at 01:00 UTC,
+  #               with the interim address redirecting to it.
+  SITE_ORIGIN: https://eamagency.vercel.app
 
 jobs:
   # No deploy key, no deploy — and no red cross either.
@@ -69,15 +72,33 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      # SITE_ORIGIN wins over whatever the project's own NEXT_PUBLIC_SITE_URL
+      # variable says: on 2026-12-05 the address changed in the dashboard and a
+      # deploy went out still naming the old one in every canonical link.
+      - name: Bake the public address
+        run: |
+          f=.vercel/.env.production.local
+          touch "$f"
+          grep -v '^NEXT_PUBLIC_SITE_URL=' "$f" > "$f.tmp" || true
+          printf 'NEXT_PUBLIC_SITE_URL="%s"\n' "$SITE_ORIGIN" >> "$f.tmp"
+          mv "$f.tmp" "$f"
       - run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
       - run: node scripts/vercel-output-harden.mjs
       # One archive instead of thousands of files: the Hobby plan allows 5 000
       # uploads per 24 h ("api-upload-free") and three deploys in a day crossed
       # it on 2026-11-07. Vercel documents --archive=tgz for exactly this.
       - run: npx vercel deploy --prebuilt --prod --archive=tgz --token=${{ secrets.VERCEL_TOKEN }}
-      - name: Verify hardened CSP is live
+      - name: Verify production — the address, the hardened CSP, the canonical link
         run: |
           sleep 15
+          CODE=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_ORIGIN/fr")
+          if [ "$CODE" != "200" ]; then
+            echo "FAIL: $SITE_ORIGIN/fr answers $CODE$(curl -s -o /dev/null -w ' → %{redirect_url}' "$SITE_ORIGIN/fr")."
+            echo "The deploy itself went out. If the address changed in the Vercel dashboard, set SITE_ORIGIN (top of this file) to the new one."
+            exit 1
+          fi
           CSP=$(curl -s -D - -o /dev/null "$SITE_ORIGIN/fr" | grep -i content-security-policy | head -1)
-          echo "$CSP" | grep -q "sha256-" || { echo "FAIL: production CSP is not hash-locked"; exit 1; }
-          echo "$CSP" | grep -q "script-src 'self' 'sha256" && echo "OK: hash-locked CSP live"
+          echo "$CSP" | grep -q "script-src 'self' 'sha256" || { echo "FAIL: production CSP is not hash-locked"; exit 1; }
+          echo "OK: hash-locked CSP live"
+          curl -s "$SITE_ORIGIN/fr" | grep -q "rel=\"canonical\" href=\"$SITE_ORIGIN/fr\"" || { echo "FAIL: the canonical link of /fr does not name $SITE_ORIGIN"; exit 1; }
+          echo "OK: canonical links name $SITE_ORIGIN"
