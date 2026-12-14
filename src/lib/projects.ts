@@ -620,7 +620,7 @@ export const projects: Project[] = [
   {
     // Independent French-language MMA news media, EAM-built (Astro 7, static).
     // Facts: its README + PROJECT-STATE (2026-10-12), the live site and its
-    // sitemap (149 URLs incl. 119 news, 2026-12-03; 42 on 2026-10-13), its own legal notice ("publication
+    // sitemap (173 URLs incl. 142 news, 2026-12-14; 149 on 2026-12-03; 42 on 2026-10-13), its own legal notice ("publication
     // numérique d'information sportive indépendante"). Training partner shown
     // on the site: Boxing Center États-Unis. No audience figure is published.
     slug: 'prise-mma',
@@ -652,13 +652,13 @@ export const projects: Project[] = [
         en: 'A static Astro 7 site and an editorial pipeline running on GitHub Actions: topic discovery from feeds, original page and date verified, photo taken from the source, drafting then a second fact check against the source, build, audit and publish. Every article carries its publication date, the date of the information, its source links and credits; share cards composed per page, locally served fonts, RSS, Schema.org and llms.txt.',
       },
       outcome: {
-        fr: "En ligne (2026) sur actu-mma.com — 149 pages au plan du site, une édition automatique toutes les 72 heures. Audience publiée après mesure, jamais avant.",
-        en: 'Live (2026) at actu-mma.com — 149 pages in the sitemap, one automatic edition every 72 hours. Audience published after measurement, never before.',
+        fr: "En ligne (2026) sur actu-mma.com — 173 pages au plan du site, une édition automatique toutes les 72 heures. Audience publiée après mesure, jamais avant.",
+        en: 'Live (2026) at actu-mma.com — 173 pages in the sitemap, one automatic edition every 72 hours. Audience published after measurement, never before.',
       },
       // Craft facts — counted on the live sitemap and the pipeline's own
       // configuration, not audience data.
       metrics: [
-        { value: '149', label: { fr: 'pages au plan du site', en: 'pages in the sitemap' } },
+        { value: '173', label: { fr: 'pages au plan du site', en: 'pages in the sitemap' } },
         { value: '6', label: { fr: 'nouvelles sourcées par édition', en: 'sourced stories per edition' } },
         { value: '72 h', label: { fr: 'entre deux éditions automatiques', en: 'between two automatic editions' } },
       ],
@@ -927,8 +927,8 @@ export const projects: Project[] = [
       en: 'Three days of boxing in a garage on its opening weekend',
     },
     description: {
-      fr: "Le site du gala Fight and Furious : du 11 au 13 décembre 2026, le Boxing Center monte un ring au garage Moteka, à Fenouillet, pour son inauguration — gala Élites le vendredi, Boxing Trophy 20 le samedi, boxe éducative le dimanche. On y entre en lançant un compte-tours, puis le week-end se lit en sept chapitres, avec un jeu concours tiré au sort six soirs de suite.",
-      en: 'The site of the Fight and Furious fight weekend: from 11 to 13 December 2026, Boxing Center sets up a ring inside the Moteka garage in Fenouillet for its opening — the Elite gala on Friday, Boxing Trophy 20 on Saturday, educational boxing on Sunday. You enter by starting a rev counter, then the weekend reads in seven chapters, with a prize draw held six evenings in a row.',
+      fr: "Le site du gala Fight and Furious : du 11 au 13 décembre 2026, le Boxing Center a monté un ring au garage Moteka, à Fenouillet, pour son inauguration — gala Élites le vendredi, Boxing Trophy 20 le samedi, boxe éducative le dimanche. On y entre en lançant un compte-tours, puis le week-end se lit en sept chapitres, avec un jeu concours tiré au sort six soirs de suite.",
+      en: 'The site of the Fight and Furious fight weekend: from 11 to 13 December 2026, Boxing Center set up a ring inside the Moteka garage in Fenouillet for its opening — the Elite gala on Friday, Boxing Trophy 20 on Saturday, educational boxing on Sunday. You enter by starting a rev counter, then the weekend reads in seven chapters, with a prize draw held six evenings in a row.',
     },
     category: 'Sport & Bien-être',
     tags: ['Gala de boxe', 'Site événementiel', 'Jeu concours', 'GSAP', 'Fenouillet'],
@@ -972,8 +972,8 @@ export const projects: Project[] = [
       en: 'The gala cup for leisure boxers, one edition after the next',
     },
     description: {
-      fr: "Le site de la coupe de gala du Boxing Center, ouverte aux pratiquants loisirs en boxe anglaise et en pied-poing. Né pour le Trophy 18, en juin 2026 à Saint-Cyprien, il a porté le Trophy 19 et annonce aujourd'hui le Trophy 20, samedi 12 décembre 2026 au garage Moteka de Fenouillet. Les boxeurs s'y inscrivent, la carte des combats s'y publie, le public y réserve sa place.",
-      en: 'The site of Boxing Center’s gala cup, open to leisure boxers in English boxing and kickboxing. Born for Trophy 18, in June 2026 at Saint-Cyprien, it carried Trophy 19 and now announces Trophy 20, on Saturday 12 December 2026 at the Moteka garage in Fenouillet. Boxers sign up there, the fight card is published there, the public books its seat there.',
+      fr: "Le site de la coupe de gala du Boxing Center, ouverte aux pratiquants loisirs en boxe anglaise et en pied-poing. Né pour le Trophy 18, en juin 2026 à Saint-Cyprien, il a porté le Trophy 19, puis le Trophy 20, samedi 12 décembre 2026 au garage Moteka de Fenouillet. Les boxeurs s'y inscrivent, la carte des combats s'y publie, le public y réserve sa place.",
+      en: 'The site of Boxing Center’s gala cup, open to leisure boxers in English boxing and kickboxing. Born for Trophy 18, in June 2026 at Saint-Cyprien, it carried Trophy 19, then Trophy 20, on Saturday 12 December 2026 at the Moteka garage in Fenouillet. Boxers sign up there, the fight card is published there, the public books its seat there.',
     },
     category: 'Sport & Bien-être',
     tags: ['Gala de boxe', 'Site événementiel', 'Inscriptions', 'Carte des combats', 'Toulouse'],
